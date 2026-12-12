@@ -16,8 +16,12 @@ const revealKeyboard = (e) => {
   toggleKeyboard();
 };
 
-const addTaskToSection = (value) => {
-  const task = lists.default.addTaskToSection(appStateUi.sectionId, value);
+const addTaskToSection = (value, description) => {
+  const task = lists.default.addTaskToSection(
+    appStateUi.sectionId,
+    value,
+    description,
+  );
   const taskItem = renderTask(task);
 
   const template = document.createElement("ul");

@@ -4,9 +4,31 @@ import {
   KEYBOARD_STATES,
   KEYBOARD_INACTIVE,
   KEYBOARD_ACTIVE,
+  TERMINAL,
 } from "../constants/keyboard-constants.js";
+import { ATTR_STATES, HIDDEN, VISIBLE } from "../constants/todo-constants.js";
 import { elements } from "../todos-controller/todos-controller.js";
+import { keyboardUiState } from "./keyboard-states/states.js";
+
+export const removeUnrelatedKeyboardOptions = () => {
+  const isTerminalActive =
+    keyboardUiState.activePlaceholder === TERMINAL.TERMINAL_MODE;
+
+  if (isTerminalActive) {
+    elements.unrelatedKeyboardOptions.forEach(
+      (fade) =>
+        (fade.dataset[ATTR_STATES.UNRELATED_ELS] = HIDDEN.UNRELATED_ELS),
+    );
+  } else {
+    elements.unrelatedKeyboardOptions.forEach(
+      (fade) =>
+        (fade.dataset[ATTR_STATES.UNRELATED_ELS] = VISIBLE.UNRELATED_ELS),
+    );
+  }
+};
 export const createKeys = (chars, langs, colIndex, rowIndex, activeLang) => {
+  removeUnrelatedKeyboardOptions();
+
   const button = document.createElement("button");
 
   const isSpecial = langs.specialKeys?.[chars];

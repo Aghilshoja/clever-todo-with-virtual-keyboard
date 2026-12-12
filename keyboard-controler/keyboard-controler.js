@@ -13,8 +13,13 @@ import {
   registerKeyboardPointerListeners,
 } from "../keyboard-view/keyboard-listeners/keyboard-listeners.js";
 import { loadKeyBoardPosition } from "../keyboard-view/reposition-keyboard.js";
+import { moveInputElementToTerminalView } from "../shared-components/task-manager-terminal/load-terminal.js";
+import { loadKeyboardSize } from "../keyboard-view/resize-keyboard.js";
+import { loadTerminalVisibility } from "../shared-components/task-manager-terminal/toggle-terminal-activation.js";
 
 export const virtualKeyboard = new KeyboardApp();
+
+moveInputElementToTerminalView();
 
 virtualKeyboard.subscribe(KeyboardApp.EVENTS.CLEAR_KEYBOARD, () => {
   const keyboard = (elements.keyboardContainer.textContent = "");
@@ -37,6 +42,9 @@ const initApp = () => {
     loadDraftedInputText();
     loadKeyBoardPosition();
   });
+
+  loadKeyboardSize();
+  loadTerminalVisibility();
 };
 
 initApp();

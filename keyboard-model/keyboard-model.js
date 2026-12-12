@@ -16,7 +16,7 @@ export class KeyboardApp {
 
   constructor() {
     this.keyboard = new KeyboardStructure();
-    this.activelang = "en";
+    this.activelang = "terminalEn";
     this.capsLock = KeyboardApp.CAPS_LOCK.LOWERCASE;
     this.capsLockOnKeyboardLoad = true;
     this.localStorageDraftKey = "text-editor-states";

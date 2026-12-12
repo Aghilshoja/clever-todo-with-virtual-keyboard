@@ -1,6 +1,7 @@
 import {
   ATTRIBUTES,
   KEYBOARD_ACTIONS,
+  TERMINAL,
 } from "../../constants/keyboard-constants.js";
 import { virtualKeyboard } from "../../keyboard-controler/keyboard-controler.js";
 import { showDateKeyboard } from "../../shared-components/costume-calendar/show-date-keyboard.js";
@@ -34,6 +35,24 @@ import {
   handleKeyboardDragStart,
   handleKeyboardMove,
 } from "../reposition-keyboard.js";
+import { operateOnTasksByterminal } from "../../shared-components/task-manager-terminal/handle-terminal-interaction.js";
+import {
+  createResizeHandles,
+  handleKeyboardResizeEnd,
+  handleKeyboardResizeMove,
+  handleKeyboardResizeStart,
+} from "../resize-keyboard.js";
+import {
+  resetKeyboardPosition,
+  resetKeyboardSize,
+} from "../../app-settings/reset-settings-to-default.js";
+import { initializeAudio } from "../../shared-components/task-manager-terminal/terminal-sound.js";
+import {
+  cancelPendingLongPress,
+  dismissContextMenuOnOutsideClick,
+  insertClipboardTextAtCaret,
+  startLongPressToRevealPaste,
+} from "../handle-pasting-text.js";
 
 const registerDragAndDropListeners = () => {
   elements.keyboardContainer.addEventListener("dragenter", handledragEnter);
@@ -49,26 +68,40 @@ const registerDragAndDropListeners = () => {
 
 const registerKeyboardListeners = () => {
   document.addEventListener("click", (e) => {
-    if (e.target.closest(`[${KEYBOARD_ACTIONS.SWITCH_TO_FA}]`))
-      virtualKeyboard.setLang("fa");
+    const isTerminalActive =
+      keyboardUiState.activePlaceholder === TERMINAL.TERMINAL_MODE;
 
-    if (e.target.closest(`[${KEYBOARD_ACTIONS.SWITCH_TO_EN}]`))
-      virtualKeyboard.setLang("en");
+    if (e.target.closest(`[${KEYBOARD_ACTIONS.SWITCH_TO_FA}]`)) {
+      if (isTerminalActive) virtualKeyboard.setLang("terminalFa");
+      else virtualKeyboard.setLang("fa");
+    }
 
-    if (e.target.closest(`[${KEYBOARD_ACTIONS.SWITCH_TO_SYM}]`))
-      virtualKeyboard.setLang("symbolsPage1");
+    if (e.target.closest(`[${KEYBOARD_ACTIONS.SWITCH_TO_EN}]`)) {
+      if (isTerminalActive) virtualKeyboard.setLang("terminalEn");
+      else virtualKeyboard.setLang("en");
+    }
 
-    if (e.target.closest(`[${KEYBOARD_ACTIONS.FIRST_SYMBOLS_PAGE}]`))
-      virtualKeyboard.setLang("symbolsPage2");
+    if (e.target.closest(`[${KEYBOARD_ACTIONS.SWITCH_TO_SYM}]`)) {
+      if (isTerminalActive) virtualKeyboard.setLang("terminalSymbolsPage1");
+      else virtualKeyboard.setLang("symbolsPage1");
+    }
 
-    if (e.target.closest(`[${KEYBOARD_ACTIONS.SECOND_SYMBOLS_PAGE}]`))
-      virtualKeyboard.setLang("symbolsPage1");
+    if (e.target.closest(`[${KEYBOARD_ACTIONS.FIRST_SYMBOLS_PAGE}]`)) {
+      if (isTerminalActive) virtualKeyboard.setLang("terminalSymbolsPage2");
+      else virtualKeyboard.setLang("symbolsPage2");
+    }
 
-    if (e.target.closest(`[${KEYBOARD_ACTIONS.SWITCH_TO_EN}]`))
-      virtualKeyboard.setLang("en");
+    if (e.target.closest(`[${KEYBOARD_ACTIONS.SECOND_SYMBOLS_PAGE}]`)) {
+      if (isTerminalActive) virtualKeyboard.setLang("terminalSymbolsPage1");
+      else virtualKeyboard.setLang("symbolsPage1");
+    }
 
     if (e.target.closest(`[${KEYBOARD_ACTIONS.SHIFT_KEY}]`)) {
       virtualKeyboard.currentCapsLock();
+    }
+
+    if (e.target.closest(`[data-action="enter-task"]`)) {
+      operateOnTasksByterminal();
     }
 
     if (e.target.closest(`[${KEYBOARD_ACTIONS.NEXT}]`))
@@ -82,16 +115,40 @@ const registerKeyboardListeners = () => {
       typeIntoInput(text);
       virtualKeyboard.onKeyPressed();
     }
-
-    if (e.target.closest(`[${ATTRIBUTES.INPUT}]`)) {
-      positionCaret(e);
-      showDateKeyboard();
-    }
   });
+
+  elements.inputElement.addEventListener("click", (e) => {
+    positionCaret(e);
+    showDateKeyboard();
+    initializeAudio();
+  });
+
+  elements.inputElement.addEventListener(
+    "pointerdown",
+    startLongPressToRevealPaste,
+  );
+  elements.inputElement.addEventListener("pointerup", cancelPendingLongPress);
+  elements.inputElement.addEventListener(
+    "pointercancel",
+    cancelPendingLongPress,
+  );
+
+  elements.pasteButton.addEventListener("click", insertClipboardTextAtCaret);
+
+  elements.inputElement.addEventListener(
+    "click",
+    dismissContextMenuOnOutsideClick,
+  );
 
   elements.keyboardDismissOverlay.addEventListener("click", closeKeyboard);
   elements.mainPageNewTask.addEventListener("click", toggleKeyboard);
   elements.keyboardContainer.addEventListener("click", handleSpaceBar);
+  elements.resetKeyboardPositionEl.addEventListener(
+    "click",
+    resetKeyboardPosition,
+  );
+
+  elements.resetKeyboardSizeEl.addEventListener("click", resetKeyboardSize);
 };
 
 const registerKeyboardPointerListeners = () => {
@@ -132,19 +189,41 @@ const registerKeyboardPointerListeners = () => {
     moveBackspacePointer,
   );
 
-  elements.inputElement.addEventListener(
-    "pointerdown",
-    handleKeyboardDragStart,
-  );
+  elements.keyboardSection.addEventListener("pointerdown", (e) => {
+    if (
+      e.target.closest('[data-action="drag-keyboard"]') ||
+      e.target.closest(`[${ATTRIBUTES.INPUT}]`)
+    ) {
+      handleKeyboardDragStart(e);
+    }
+  });
 
-  elements.inputElement.addEventListener("pointermove", handleKeyboardMove);
+  elements.keyboardSection.addEventListener("pointermove", handleKeyboardMove);
 
-  elements.inputElement.addEventListener("pointerup", handleKeyboardDragEnd);
+  elements.keyboardSection.addEventListener("pointerup", handleKeyboardDragEnd);
 
-  elements.inputElement.addEventListener(
+  elements.keyboardSection.addEventListener(
     "pointercancel",
     handleKeyboardDragEnd,
   );
+
+  elements.keyboardSection.addEventListener(
+    "lostpointercapture",
+    handleKeyboardDragEnd,
+  );
+
+  createResizeHandles();
+
+  elements.keyboardSection.addEventListener(
+    "pointerdown",
+    handleKeyboardResizeStart,
+  );
+
+  window.addEventListener("pointermove", handleKeyboardResizeMove);
+
+  window.addEventListener("pointerup", handleKeyboardResizeEnd);
+
+  window.addEventListener("pointercancel", handleKeyboardResizeEnd);
 };
 
 export {

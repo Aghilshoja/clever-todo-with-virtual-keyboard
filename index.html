@@ -55,6 +55,14 @@
     <main data-main-page data-main-page-state="hidden">
       <section class="main-page">
         <div class="main-page__flex-container" data-header-container>
+          <button
+            class="show-app-settings button-reset cursor fs"
+            title="open app settings"
+            aria-label="open app settings"
+            data-action="open-app-settings"
+          >
+            <i class="fas fa-cog"></i>
+          </button>
           <h2 class="main-page__heading">Tasks</h2>
           <div class="main-page__options">
             <button
@@ -101,17 +109,6 @@
                   data-action="activity-log"
                 >
                   activity log
-                </button>
-              </li>
-              <li class="main-page__completed-tasks-visibility">
-                <button
-                  class="main-page__show-completed-tasks button-reset pd fs cursor"
-                  aria-label="show tasks that you've completed"
-                  title="show tasks that you've completed"
-                  data-action="show-or-hide-completed-tasks"
-                  data-is-visible="false"
-                >
-                  Show completed tasks
                 </button>
               </li>
               <li class="main-page__comments">
@@ -473,9 +470,47 @@
           </h2>
           <div class="keyboard-section__input-container" data-input-container>
             <div class="keyboard-section__circle" data-input-anchor></div>
+            <ul
+              class="text-action-menu"
+              data-context-menu
+              data-context-menu-state="closed"
+            >
+              <li class="text-action-menu__item">
+                <button
+                  class="text-action-menu__button button-reset fs cursor"
+                  data-action="paste-text"
+                  title="Paste text into the input"
+                  aria-label="Paste text into the input"
+                >
+                  Paste
+                </button>
+              </li>
+
+              <li class="text-action-menu__item">
+                <button
+                  class="text-action-menu__button button-reset fs cursor"
+                  data-action="copy-text"
+                  title="Copy text"
+                  aria-label="Copy text"
+                >
+                  Copy
+                </button>
+              </li>
+
+              <li class="text-action-menu__item">
+                <button
+                  class="text-action-menu__button button-reset fs cursor"
+                  data-action="select-all-text"
+                  title="Select all of your task text"
+                  aria-label="Select all of your task text"
+                >
+                  Select all
+                </button>
+              </li>
+            </ul>
             <!-- used a div element instead of an input since the input triggers your phone keyboard, and that does not let you use the built-in keyboard of the app properly -->
             <div
-              class="keyboard-section__task-input"
+              class="keyboard-section__task-input max-height"
               tabindex="0"
               aria-label="enter a task in input field"
               role="textbox"
@@ -487,6 +522,7 @@
               data-section-name="Section name"
               data-section-description="Description"
               data-keyboard-input
+              contenteditable="true"
             ></div>
 
             <button
@@ -537,6 +573,16 @@
               data-action="set-repeat"
             >
               <i class="fas fa-sync-alt"></i> Repeat
+            </button>
+          </div>
+          <div class="keyboard-section__drag" data-drag-btn-container>
+            <button
+              class="keyboard__drag-operation hover-affect active-affect keys-layout kb-btn-reset"
+              aria-label="drag the entire keyboard"
+              data-action="drag-keyboard"
+              title="drag the entire keyboard"
+            >
+              <i class="fas fa-grip-vertical" aria-hidden="true"></i>
             </button>
           </div>
           <div class="keyboard-section__keyboard" data-keyboard-container></div>
@@ -794,7 +840,7 @@
                 <div
                   class="task-date__clock-face"
                   data-clock-face
-                  clock-face-state="visible"
+                  data-clock-face-state="visible"
                 ></div>
               </div>
 
@@ -918,7 +964,7 @@
           <div class="back-arrow-wrapper">
             <button
               class="history__back-arrow button-reset fs"
-              aria-labe="back to main page form history page"
+              aria-label="back to main page form history page"
               title="back to main page from history page"
               data-action="back-to-main-page"
             >
@@ -974,6 +1020,183 @@
               title="enter section description"
             >
               Description
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="terminal"
+        aria-label="Terminal"
+        data-terminal-container
+        data-terminal-container-visibility-state="active"
+      >
+        <div class="terminal__bar" data-terminal-bar>
+          <div class="terminal__lights">
+            <button
+              class="terminal__light terminal__light--close"
+              aria-label="Close the terminal"
+              title="Close the terminal"
+              data-action="close-terminal"
+            ></button>
+            <button
+              class="terminal__light terminal__light--min"
+              aria-label="Shrink terminal content"
+              title="shrink terminal content"
+              data-action="shrink-terminal-content"
+            ></button>
+            <button
+              class="terminal__light terminal__light--max"
+              aria-label="enlarge terminal content"
+              title="enlarge terminal content"
+              data-action="enlarge-terminal-content"
+            ></button>
+          </div>
+          <div class="terminal__title">Clever Task Manager</div>
+        </div>
+
+        <div class="terminal__body" data-terminal-body>
+          <span>run clever help to learn how to use the terminal</span>
+        </div>
+      </section>
+
+      <section
+        class="app-settings"
+        data-app-settings
+        data-app-settings-state="hidden"
+      >
+        <header class="app-settings__header">
+          <h2 class="app-settings__title">Settings</h2>
+          <button
+            class="app-settings__close-settings button-reset cursor fs"
+            title="close app settings"
+            aria-label="close app settings"
+            data-action="close-settings"
+          >
+            X
+          </button>
+        </header>
+
+        <div class="app-settings__group">
+          <h3 class="app-settings__group-title">Visibility</h3>
+
+          <div class="app-settings__row">
+            <div class="app-settings__label">
+              <span class="app-settings__name">Completed tasks</span>
+              <span class="app-settings__hint"
+                >Show or hide completed tasks.</span
+              >
+            </div>
+            <button
+              class="app-settings__toggle"
+              data-action="toggle-completed-tasks"
+              data-active="false"
+              aria-label="toggle completed tasks visibility"
+              aria-pressed="false"
+              title="show or hide completed tasks"
+              data-is-visible="false"
+            >
+              <span class="app-settings__toggle-knob"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="app-settings__group">
+          <h3 class="app-settings__group-title">Activation</h3>
+
+          <div class="app-settings__row">
+            <div class="app-settings__label">
+              <span class="app-settings__name">Terminal</span>
+              <span class="app-settings__hint"
+                >Activate or deactivate the terminal.</span
+              >
+            </div>
+            <button
+              class="app-settings__toggle"
+              data-action="toggle-terminal"
+              data-active="true"
+              aria-label="activate or deactivate the terminal"
+              aria-pressed="true"
+              title="activate or deactivate the terminal"
+              data-is-terminal-visible="true"
+            >
+              <span class="app-settings__toggle-knob"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="app-settings__group">
+          <h3 class="app-settings__group-title">Reset</h3>
+
+          <div class="app-settings__row">
+            <div class="app-settings__label">
+              <span class="app-settings__name">Keyboard size</span>
+              <span class="app-settings__hint"
+                >Restore the keyboard to its default size. This can't be
+                undone.</span
+              >
+            </div>
+            <button
+              class="app-settings__reset"
+              data-action="reset-keyboard-size"
+              aria-label="reset keyboard size to default"
+              title="reset keyboard size — can't be undone"
+            >
+              Reset
+            </button>
+          </div>
+
+          <div class="app-settings__row">
+            <div class="app-settings__label">
+              <span class="app-settings__name">Keyboard position</span>
+              <span class="app-settings__hint"
+                >Restore the keyboard to its default position. This can't be
+                undone.</span
+              >
+            </div>
+            <button
+              class="app-settings__reset"
+              data-action="reset-keyboard-position"
+              aria-label="reset keyboard position to default"
+              title="reset keyboard position — can't be undone"
+            >
+              Reset
+            </button>
+          </div>
+
+          <div class="app-settings__row">
+            <div class="app-settings__label">
+              <span class="app-settings__name">Terminal size</span>
+              <span class="app-settings__hint"
+                >Restore the terminal to its default size. This can't be
+                undone.</span
+              >
+            </div>
+            <button
+              class="app-settings__reset"
+              data-action="reset-terminal-size"
+              aria-label="reset terminal size to default"
+              title="reset terminal size — can't be undone"
+            >
+              Reset
+            </button>
+          </div>
+
+          <div class="app-settings__row">
+            <div class="app-settings__label">
+              <span class="app-settings__name">Terminal position</span>
+              <span class="app-settings__hint"
+                >Restore the terminal to its default position. This can't be
+                undone.</span
+              >
+            </div>
+            <button
+              class="app-settings__reset"
+              data-action="reset-terminal-position"
+              aria-label="reset terminal position to default"
+              title="reset terminal position — can't be undone"
+            >
+              Reset
             </button>
           </div>
         </div>

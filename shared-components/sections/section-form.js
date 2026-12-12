@@ -139,6 +139,7 @@ const saveSection = () => {
     appStateUi.activeMode = EDIT_MODES.NO_MODES;
     appStateUi.sectionObject = null;
   }
+  elements.inputElement.classList.add("max-height");
 };
 
 const enterSectioFormUi = () => {
@@ -158,6 +159,7 @@ const enterSectioFormUi = () => {
   appStateUi.lastClickedEl = elements.enterSectionNameBtn;
   elements.saveSectionBtn.disabled = true;
   renderPlaceholder();
+  elements.inputElement.classList.remove("max-height");
 };
 
 const showSectionUi = () => {

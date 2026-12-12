@@ -88,6 +88,13 @@ export const ATTR = {
   PARENT_TASK_ID: "data-parent-task-id",
   MAIN_SUBTASK_TOGGLER_CONTAINER: "data-main-subtask-toggler",
   SUBTASK_INDENT: "data-subtask-indent",
+  TERMINAL_BODY: "data-terminal-body",
+  COMMAND_LINE: "data-command-line",
+  TERMINAL_PROMPT: "data-terminal-prompt",
+  TERMINAL_CONTAINER: "data-terminal-container",
+  TERMINAL_BAR: "data-terminal-bar",
+  SETTINGS_CONTAINER: "data-app-settings",
+  TERMINAL_CONFIMATION_MSG_DELETE: "data-terminal-delete-confirmation",
 };
 
 // elements that perform actions
@@ -159,8 +166,7 @@ export const ACTIONS = {
   SPEECH_TO_TEXT: 'data-action="add-task-by-voice"',
   CANCEL_VOICE: 'data-action="cancel-voice-input"',
   CONFIRM_VOICE: 'data-action="confirm-voice-input"',
-  TOGGLE_COMPLETED_TASKS_VISIBILITY:
-    'data-action="show-or-hide-completed-tasks"',
+  TOGGLE_COMPLETED_TASKS_VISIBILITY: 'data-action="toggle-completed-tasks"',
   ADD_SECTIONS: 'data-action="add-sections"',
   ENTER_SECTION_NAME: 'data-action="enter-section-name"',
   SECTION_DESCRIPTION: 'data-action="enter-section-description"',
@@ -177,6 +183,14 @@ export const ACTIONS = {
   SUBTASK_TOGGLER: 'data-action="subtask-toggler"',
   TOOLBAR_SUBTASKS_TOGGLER: "data-action='toolbar-subtasks-toggler'",
   SUBTASK_OF_SELECTED_TASK: 'data-action="selected-task-subtask"',
+  TERMINAL_VISIBILITY_TOGGLER: 'data-action="toggle-terminal"',
+  CLOSE_TERMINAL: 'data-action="close-terminal"',
+  ENLARGE_TERMINAL_CONTENT: 'data-action="enlarge-terminal-content"',
+  SHRINK_TERMINAL_CONTENT: '  data-action="shrink-terminal-content"',
+  CLOSE_SETTINGS: 'data-action="close-settings"',
+  SHOW_APP_SETTINGS: 'data-action="open-app-settings"',
+  RESET_TERMINAL_POSITION: 'data-action="reset-terminal-position"',
+  RESET_TERMINAL_SIZE: 'data-action="reset-terminal-size"',
 };
 
 // check states using selectors
@@ -281,6 +295,8 @@ export const ATTR_STATES = {
   SUBTASKS: "subTasksVisibility",
   TOOLBAR_SUBTASK_TOGGLER: "toolbarSubtaskTogglerState",
   MAIN_SUBTASK_TOGGLER: "mainSubtaskTogglerState",
+  TERMINAL_SECTION: "terminalContainerVisibilityState",
+  SETTINGS_CONTAINER: "appSettingsState",
 };
 
 export const VISIBLE = {
@@ -297,6 +313,7 @@ export const VISIBLE = {
   CLOCK_BTN: "visible",
   SUBTASKS: "visible",
   SUBTASK_TOGGLER: "visible",
+  SETTINGS_CONTAINER: "visible",
 };
 
 export const HIDDEN = {
@@ -318,6 +335,7 @@ export const HIDDEN = {
   CLOCK_BTN: "hidden",
   SUBTASKS: "hidden",
   SUBTASK_TOGGLER: "hidden",
+  SETTINGS_CONTAINER: "hidden",
 };
 
 export const OPEN = {
@@ -363,6 +381,7 @@ export const ACTIVE = {
   TIME_HOURS: "active",
   TIME_MINUTES: "active",
   FORM_SECTION: "active",
+  TERMINAL_SECTION: "active",
 };
 
 export const INACTIVE = {
@@ -383,6 +402,7 @@ export const INACTIVE = {
   TIME_HOURS: "inactive",
   TIME_MINUTES: "inactive",
   FORM_SECTION: "inactive",
+  TERMINAL_SECTION: "inactive",
 };
 
 export const EDIT_MODES = {
@@ -448,4 +468,11 @@ export const MICROPHONE_MODE = {
 export const ADD_SECTION = {
   SECTION: "add-section",
   ADD_TASK_TO_SECTION: "add-task-to-section",
+};
+
+export const TERMINAL_MODE = "terminal";
+
+export const TODO_LOCAL_STORAGE_KEYS = {
+  TERMINAL_POSITION: "terminal-position",
+  TERMINAL_SIZE: "resized-terminal",
 };

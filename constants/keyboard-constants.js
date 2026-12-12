@@ -13,6 +13,8 @@ export const ATTRIBUTES = {
   CHARACTER_LIMIT_COUNT: "data-character-limit-counter",
   CARET: "data-caret",
   KEYBOARD_WIDGET: "data-keyboard-widget",
+  DRAG_CONTAINER: "data-drag-btn-container",
+  CONTEXT_MENU: "data-context-menu",
 };
 
 // action-oriented buttons
@@ -31,6 +33,12 @@ export const KEYBOARD_ACTIONS = {
   FIRST_SYMBOLS_PAGE: "data-action='switch-first-page-symbols'",
   ADD_NEW_LINE: "data-action='add-new-line'",
   NEXT: 'data-action="focus-next-input"',
+  RESET_KB_POSITION: 'data-action="reset-keyboard-position"',
+  RESET_KB_SIZE: 'data-action="reset-keyboard-size"',
+  DRAG_KEYBOARD: 'data-action="drag-keyboard"',
+  PASTE_BUTTON: 'data-action="paste-text"',
+  SELECT_ALL_TEXT: 'data-action="select-all-text"',
+  copy_text: 'data-action="copy-text"',
 };
 
 export const KB_CHECK_STATES = {
@@ -46,6 +54,12 @@ export const KEYBOARD_STATES = {
   CHARACTER_LIMIT_COUNTER: "characterLimitState",
   CARET: "caret",
   INPUT_CARET: "inputCaret",
+  TERMINAL_CURSOR: "terminalCursor",
+  TERMINAL_INPUT_INLINE: "terminalInputInline",
+  TERMINAL_CARET: "terminalCaret",
+  CONTEXT_MENU_IN_TERMINAL: "contextMenuInTerminalState",
+  CONTEXT_MENU_NON_TERMINAL: "contextMenuOrdinaryState",
+  CONTEXT_MENU: "contextMenuState",
 };
 
 export const PLACEHOLDERS = {
@@ -60,10 +74,12 @@ export const PLACEHOLDERS = {
 
 export const KEYBOARD_OPEN = {
   KEYBOARD: "open",
+  CONTEXT_MENU: "open",
 };
 
 export const KEYBOARD_CLOSED = {
   KEYBOARD: "closed",
+  CONTEXT_MENU: "closed",
 };
 
 export const KEYBOARD_ACTIVE = {
@@ -79,7 +95,12 @@ export const KEYBOARD_INACTIVE = {
   CHARACTER_LIMIT: "inactive",
 };
 
-export const LOCAL_STORAGE_KEY = {
+export const LOCAL_STORAGE_KEYS = {
   TEXT_EDITOR: "text-editor-states",
   KEYBOARD_POSITION: "kb-position",
+  KEYBOARD_SIZE: "kb-size",
+};
+
+export const TERMINAL = {
+  TERMINAL_MODE: "terminal",
 };

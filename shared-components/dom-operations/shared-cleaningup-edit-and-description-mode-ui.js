@@ -8,7 +8,7 @@ import {
 } from "../save-drafted-text-input-to-local-storage.js";
 import {
   KEYBOARD_STATES,
-  LOCAL_STORAGE_KEY,
+  LOCAL_STORAGE_KEYS,
   PLACEHOLDERS,
 } from "../../constants/keyboard-constants.js";
 import { virtualKeyboard } from "../../keyboard-controler/keyboard-controler.js";
@@ -106,7 +106,7 @@ const deactiviateToolbar = (toolbar) => {
 const restoreDraftBackupAfterEditMode = () => {
   const input = elements.inputElement;
   const savedData = JSON.parse(
-    localStorage.getItem(LOCAL_STORAGE_KEY.TEXT_EDITOR),
+    localStorage.getItem(LOCAL_STORAGE_KEYS.TEXT_EDITOR),
   );
 
   if ((savedData.draftedNewTask ?? "").length > 0) {

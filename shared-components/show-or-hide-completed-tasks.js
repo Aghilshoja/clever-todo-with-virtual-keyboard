@@ -3,6 +3,17 @@ import { elements } from "../todos-controller/todos-controller.js";
 import { getList } from "./complete-mode.js";
 import { createTaskEmptyState } from "./delete-mode.js";
 
+const saveCompletedTaskStatus = () => {
+  const areCompletedTasksHidden =
+    elements.showCompletedTasksBtn.dataset.isVisible === "true";
+  localStorage.setItem(
+    "completed-tasks-status",
+    JSON.stringify({
+      completedTasksVisibility: String(areCompletedTasksHidden),
+    }),
+  );
+};
+
 const showCompletedTasks = () => {
   const completedTasks = document.querySelectorAll(
     `[${ATTR.TASK_ITEM}][data-completed-task-visiblity="true"]`,
@@ -11,7 +22,8 @@ const showCompletedTasks = () => {
   completedTasks.forEach((el) => (el.dataset.completedTaskVisiblity = "false"));
 
   elements.showCompletedTasksBtn.dataset.isVisible = "true";
-  elements.showCompletedTasksBtn.textContent = "Hide completed tasks";
+  elements.showCompletedTasksBtn.setAttribute("data-active", "true");
+  elements.showCompletedTasksBtn.setAttribute("aria-pressed", "true");
 };
 
 const hideCompletedTasks = () => {
@@ -22,7 +34,8 @@ const hideCompletedTasks = () => {
   completedTasks.forEach((el) => (el.dataset.completedTaskVisiblity = "true"));
 
   elements.showCompletedTasksBtn.dataset.isVisible = "false";
-  elements.showCompletedTasksBtn.textContent = "Show completed tasks";
+  elements.showCompletedTasksBtn.setAttribute("data-active", "false");
+  elements.showCompletedTasksBtn.setAttribute("aria-pressed", "false");
 };
 
 const removeEmptyStateIfNoActiveTasks = (tasksContainer) => {
@@ -65,6 +78,29 @@ export const hideOrShowCompletedTasks = () => {
     elements.showCompletedTasksBtn.dataset.isVisible === "false";
 
   if (areCompletedTasksHidden) {
+    showCompletedTasks();
+    removeEmptyStateIfNoActiveTasks(tasksContainer);
+  } else {
+    hideCompletedTasks();
+    addEmptyStateIfNoActiveTasks(tasksContainer);
+  }
+
+  saveCompletedTaskStatus();
+};
+
+export const loadSavedCompletedTasksStatus = () => {
+  const tasksContainer = getList();
+  if (!tasksContainer) return;
+
+  const storedCompletionStatus = JSON.parse(
+    localStorage.getItem("completed-tasks-status"),
+  );
+
+  if (!storedCompletionStatus) return;
+
+  const WAS_TASKS_COMPLETED = "true";
+
+  if (storedCompletionStatus.completedTasksVisibility === WAS_TASKS_COMPLETED) {
     showCompletedTasks();
     removeEmptyStateIfNoActiveTasks(tasksContainer);
   } else {

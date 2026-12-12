@@ -53,7 +53,7 @@ export const getCachedElements = () => {
       "keyboardContainer",
     ),
     unrelatedKeyboardOptions: requireElements(
-      `[${ATTRIBUTES.KEYBOARD_TIME_OPTIONS}], [${ATTRIBUTES.INPUT_CONTAINER}]`,
+      `[${ATTRIBUTES.KEYBOARD_TIME_OPTIONS}], [${ATTRIBUTES.INPUT_CONTAINER}], [${ATTRIBUTES.DRAG_CONTAINER}]`,
       "unrelatedKeyboardOptions",
     ),
     inputElement: requireElement(`[${ATTRIBUTES.INPUT}]`, "inputElement"),
@@ -63,8 +63,30 @@ export const getCachedElements = () => {
       "inputCharacterLimit",
     ),
     circleEl: document.querySelector(`[${ATTRIBUTES.INPUT_ANCHOR}]`),
-    unrelatedKeyboardOptions: document.querySelectorAll(
-      `[${ATTRIBUTES.KEYBOARD_TIME_OPTIONS}], [${ATTRIBUTES.INPUT_CONTAINER}]`,
+    resetKeyboardPositionEl: requireElement(
+      `[${KEYBOARD_ACTIONS.RESET_KB_POSITION}]`,
+      "resetKeyboardPositionEl",
+    ),
+    resetKeyboardSizeEl: requireElement(
+      `[${KEYBOARD_ACTIONS.RESET_KB_SIZE}]`,
+      "resetKeyboardSizeEl",
+    ),
+    dragKeyboard: requireElement(
+      `[${KEYBOARD_ACTIONS.DRAG_KEYBOARD}]`,
+      "dragKeyboard",
+    ),
+    contextMenu: requireElement(`[${ATTRIBUTES.CONTEXT_MENU}]`, "contextMenu"),
+    pasteButton: requireElement(
+      `[${KEYBOARD_ACTIONS.PASTE_BUTTON}]`,
+      "pasteButton",
+    ),
+    selectAllTextBtn: requireElement(
+      `[${KEYBOARD_ACTIONS.SELECT_ALL_TEXT}]`,
+      "selectAllTextBtn",
+    ),
+    copyTextBtn: requireElement(
+      `[${KEYBOARD_ACTIONS.copy_text}]`,
+      "copyTextbtn",
     ),
     /* end of the elements that are related to the keyboard */
 
@@ -291,6 +313,48 @@ export const getCachedElements = () => {
     saveSectionBtn: requireElement(
       `[${ACTIONS.SAVE_SECTION}]`,
       "saveSectionButton",
+    ),
+    terminalBody: requireElement(`[${ATTR.TERMINAL_BODY}]`, "terminalBody"),
+    terminalContainer: requireElement(
+      `[${ATTR.TERMINAL_CONTAINER}]`,
+      "terminalContainer",
+    ),
+    terminalBar: requireElement(`[${ATTR.TERMINAL_BAR}]`, "terminalBar"),
+    terminalVisibilityToggler: requireElement(
+      `[${ACTIONS.TERMINAL_VISIBILITY_TOGGLER}]`,
+      "terminalVisibilityToggler",
+    ),
+    closeTerminalEl: requireElement(
+      `[${ACTIONS.CLOSE_TERMINAL}]`,
+      "terminalCloser",
+    ),
+    enlargeTerminalEl: requireElement(
+      `[${ACTIONS.ENLARGE_TERMINAL_CONTENT}]`,
+      "enlargeTerminalEl",
+    ),
+    shrinkTerminalEl: requireElement(
+      `[${ACTIONS.SHRINK_TERMINAL_CONTENT}]`,
+      "shrinkTerminalEl",
+    ),
+    settingsContainerEl: requireElement(
+      `[${ATTR.SETTINGS_CONTAINER}]`,
+      "settingsContainerEl",
+    ),
+    closeSettingsEl: requireElement(
+      `[${ACTIONS.CLOSE_SETTINGS}]`,
+      "closeSettings",
+    ),
+    showAppSettings: requireElement(
+      `[${ACTIONS.SHOW_APP_SETTINGS}]`,
+      "showAppSettings",
+    ),
+    resetTerminalPositionEl: requireElement(
+      `[${ACTIONS.RESET_TERMINAL_POSITION}]`,
+      "resetTerminalPositionEl",
+    ),
+    resetTerminalSizeEl: requireElement(
+      `[${ACTIONS.RESET_TERMINAL_SIZE}]`,
+      "resetTerminalSizeEl",
     ),
     /* end of the elements that are related to the task manager */
   };

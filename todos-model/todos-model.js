@@ -805,7 +805,7 @@ export class TaskList {
     return result;
   }
 
-  addTaskToSection(sectionId, text) {
+  addTaskToSection(sectionId, text, description) {
     const foundSectionList = this.sections.find(
       (task) => task.id === sectionId,
     );
@@ -815,7 +815,7 @@ export class TaskList {
       text: text,
       createdAt: Date.now(),
       isCompleted: false,
-      description: null,
+      description: description,
       dueDate: null,
     };
 
@@ -891,14 +891,15 @@ export class TaskList {
     return subTask;
   }
 
-  addTask(text) {
+  addTask(text, description, date, hasTime) {
     const newTask = {
       id: this.generateId(),
       text: text,
       createdAt: Date.now(),
       isCompleted: false,
-      description: null,
-      dueDate: null,
+      description: description ?? null,
+      dueDate: date ?? null,
+      hasTime: hasTime ?? false,
     };
     this.taskHistory.addedTasks.push(newTask);
     this.getTasks().push(newTask);

@@ -57,4 +57,20 @@ export const appStateUi = {
   },
   sectionId: null,
   detachedTasks: null,
+
+  commandLineInfo: {
+    id: null,
+  },
+  terminalMode: null,
+  terminalContentSize: 1,
+  deletionPending: null,
+  terminalDragState: {
+    activePointerId: null,
+    offsetX: 0,
+    offsetY: 0,
+    barOffsetX: 0,
+    barOffsetY: 0,
+    barWidth: 0,
+    barHeight: 0,
+  },
 };

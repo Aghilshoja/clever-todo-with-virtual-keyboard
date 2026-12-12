@@ -10,10 +10,15 @@ import { registerCalendarListeners } from "../shared-components/listeners/calend
 import {
   addDragAndDropListeners,
   addTaskListeners,
+  initializeTerminalDragging,
+  initializeTerminalResizing,
   registerTodoListeners,
 } from "../shared-components/listeners/todo-listeners.js";
 import { registerNotificationListener } from "../shared-components/listeners/register-notification-listener.js";
 import { registerLayoutObserver } from "../shared-components/observers/layout-observer.js";
+import { loadTerminalPosition } from "../shared-components/task-manager-terminal/reposition-terminal.js";
+import { loadResizedTerminal } from "../shared-components/task-manager-terminal/resize-terminal.js";
+import { loadSavedCompletedTasksStatus } from "../shared-components/show-or-hide-completed-tasks.js";
 
 registerServiceWorker();
 
@@ -51,6 +56,11 @@ const initTodo = () => {
   registerClockListeners();
 
   registerLayoutObserver(listContainer);
+  initializeTerminalDragging();
+  initializeTerminalResizing();
+  loadResizedTerminal();
+  loadTerminalPosition();
+  loadSavedCompletedTasksStatus();
 };
 
 initTodo();

@@ -8,6 +8,7 @@ import {
   PLACEHOLDERS,
   KEYBOARD_ACTIONS,
   KEYBOARD_STATES,
+  TERMINAL,
 } from "../constants/keyboard-constants.js";
 import { showDateSuggestion } from "../shared-components/costume-calendar/show-date-suggestion.js";
 import { updateTextEditor } from "./keyboard-caret-positioning.js";
@@ -87,6 +88,15 @@ const addCaretToInput = (input) => {
 
 export const ensurePlaceholder = (input) => {
   const isInputEmpty = input.textContent === "";
+
+  if (
+    keyboardUiState.activePlaceholder === TERMINAL.TERMINAL_MODE &&
+    isInputEmpty
+  ) {
+    addCaretToInput(input);
+    input.dataset[KEYBOARD_STATES.TERMINAL_CURSOR] = "";
+    input.textContent = "";
+  }
 
   if (
     keyboardUiState.activePlaceholder === PLACEHOLDERS.SECTION_DESCRIPTION &&
@@ -174,6 +184,11 @@ const deleteLastCharacterOfInput = () => {
   disableOrEnableSectionSaveBtn();
 };
 
+export const scrollInputToBottom = () => {
+  const input = elements.inputElement;
+  input.scrollTop = input.scrollHeight;
+};
+
 export const insertText = (input, char, caret) => {
   const caretState = virtualKeyboard.caretManeger;
   const textBeforeCaret = caretState.text.slice(0, caretState.caretPosition);
@@ -199,6 +214,7 @@ export const typeIntoInput = (char) => {
   const input = elements.inputElement;
 
   delete input.dataset[KEYBOARD_STATES.INPUT_CARET];
+  delete input.dataset[KEYBOARD_STATES.TERMINAL_CURSOR];
 
   clearPlaceholder(input);
 
@@ -209,6 +225,8 @@ export const typeIntoInput = (char) => {
   if (keyboardUiState.activePlaceholder === PLACEHOLDERS.EDIT_TIME) {
     limitTimeInput();
   }
+
+  scrollInputToBottom();
   showDateSuggestion();
   disableSubmitIfInputEmpty();
   disableOrEnableSaveBtn();

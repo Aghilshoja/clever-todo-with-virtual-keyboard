@@ -1,6 +1,6 @@
 import {
   KEYBOARD_STATES,
-  LOCAL_STORAGE_KEY,
+  LOCAL_STORAGE_KEYS,
   PLACEHOLDERS,
 } from "../../constants/keyboard-constants.js";
 import { ATTR } from "../../constants/todo-constants.js";
@@ -20,7 +20,7 @@ const renderPlaceholder = () => {
 
 const restoreDraftedTask = () => {
   const input = elements.inputElement;
-  const raw = localStorage.getItem(LOCAL_STORAGE_KEY.TEXT_EDITOR);
+  const raw = localStorage.getItem(LOCAL_STORAGE_KEYS.TEXT_EDITOR);
   const savedData = raw ? JSON.parse(raw) : null;
   const drafted = savedData?.draftedNewTask ?? "";
 

@@ -2,6 +2,7 @@ import {
   ACTIONS,
   ATTR,
   ATTR_STATES,
+  EDIT_MODES,
   HIDDEN,
   VISIBLE,
 } from "../../constants/todo-constants.js";
@@ -68,16 +69,8 @@ const syncSubtaskVisibility = () => {
   }
 };
 
-export const toggleSubTasksVisibility = (e) => {
-  const togglerBtn = e.target.closest(`[${ACTIONS.SUBTASK_TOGGLER}]`);
-
-  if (!togglerBtn) return;
-
-  const clickedTaskEl = togglerBtn.closest(`[${ATTR.TASK_ITEM}]`);
-
-  if (!clickedTaskEl) return;
-
-  const taskId = clickedTaskEl.dataset.id;
+export const toggleSubtaskExpansion = (taskId) => {
+  if (!taskId) return;
 
   // Resolve the original element rather than a toolbar clone.
   const taskEl = [...getLiveDOM()].find((el) => el.dataset.id === taskId);
@@ -103,4 +96,19 @@ export const toggleSubTasksVisibility = (e) => {
   });
 
   syncSubtaskVisibility();
+};
+
+export const toggleSubTasksVisibility = (e) => {
+  const togglerBtn = e.target.closest(`[${ACTIONS.SUBTASK_TOGGLER}]`);
+
+  if (!togglerBtn) return;
+
+  const clickedTaskEl = togglerBtn.closest(`[${ATTR.TASK_ITEM}]`);
+
+  if (!clickedTaskEl) return;
+  const taskId = clickedTaskEl.dataset.id;
+
+  if (!taskId) return;
+
+  toggleSubtaskExpansion(taskId);
 };

@@ -1,6 +1,7 @@
 import {
   KEYBOARD_STATES,
-  LOCAL_STORAGE_KEY,
+  LOCAL_STORAGE_KEYS,
+  TERMINAL,
 } from "../constants/keyboard-constants.js";
 import { ACTIONS, MICROPHONE_MODE } from "../constants/todo-constants.js";
 import { virtualKeyboard } from "../keyboard-controler/keyboard-controler.js";
@@ -10,6 +11,7 @@ import {
   ensurePlaceholder,
 } from "../keyboard-view/keyboard-input-behavior.js";
 import { ensureCaret } from "../keyboard-view/keyboard-input-caret.js";
+import { keyboardUiState } from "../keyboard-view/keyboard-states/states.js";
 import { elements } from "../todos-controller/todos-controller.js";
 import { saveInputText } from "./save-drafted-text-input-to-local-storage.js";
 import { appStateUi } from "./todo-states/states.js";
@@ -18,10 +20,13 @@ let recognition = null;
 let isListening = false;
 let listenersAttached = false;
 let endReason = null; // "confirm" | "abort" | "error" | null
+const target = {
+  targetEl: null,
+};
 
 const preserveDraftedTaskAfterVoiceRecognition = () => {
   const input = elements.inputElement;
-  const raw = localStorage.getItem(LOCAL_STORAGE_KEY.TEXT_EDITOR);
+  const raw = localStorage.getItem(LOCAL_STORAGE_KEYS.TEXT_EDITOR);
   const savedData = raw ? JSON.parse(raw) : null;
   const drafted = savedData?.draftedNewTask ?? "";
 
@@ -58,12 +63,12 @@ const resetVoiceInput = () => {
 };
 
 const resetVoiceUI = () => {
-  elements.speechToTextBtn.style.display = "block";
+  target.targetEl.style.display = "block";
   removeVoiceActionButtons();
   resetVoiceInput();
 };
 
-const createVoiceActionButtons = (speechToTextBtn) => {
+const createVoiceActionButtons = () => {
   const voiceActionButtons = document.querySelector(".voice-actions-container");
   if (voiceActionButtons) return;
 
@@ -73,7 +78,30 @@ const createVoiceActionButtons = (speechToTextBtn) => {
     <button class="voice-btn voice-btn--cancel"  aria-label="cancel voice input"  title="cancel voice input"  data-action="cancel-voice-input"><i class="fas fa-xmark"></i></button>
   </div>`;
 
-  speechToTextBtn.before(template.firstElementChild);
+  const isTerminalActive =
+    keyboardUiState.activePlaceholder === TERMINAL.TERMINAL_MODE;
+
+  const actionsContainer = template.firstElementChild;
+
+  if (isTerminalActive) {
+    const micStyles = getComputedStyle(target.targetEl);
+    for (const prop of [
+      "width",
+      "height",
+      "padding",
+      "margin",
+      "background-color",
+      "border-radius",
+      "box-sizing",
+      "justify-content",
+      "align-items",
+      "align-items",
+    ]) {
+      actionsContainer.style[prop] = micStyles[prop];
+    }
+  }
+
+  target.targetEl.before(actionsContainer);
 };
 
 const buildTextEditor = (text) => {
@@ -93,8 +121,8 @@ const attachListeners = (rec) => {
 
     isListening = true;
     appStateUi.microphoneMode = MICROPHONE_MODE.MIC_PROMPT;
-    createVoiceActionButtons(elements.speechToTextBtn);
-    elements.speechToTextBtn.style.display = "none";
+    createVoiceActionButtons();
+    target.targetEl.style.display = "none";
     buildTextEditor(MICROPHONE_MODE.MIC_PROMPT);
     disableSubmitIfInputEmpty();
   });
@@ -178,21 +206,21 @@ const attachListeners = (rec) => {
 
     switch (endReason) {
       case "confirm":
-        resetVoiceUI();
+        resetVoiceUI(target.targetEl);
         saveInputText();
         virtualKeyboard.updateAutoCaps();
         break;
       case "abort":
         preserveDraftedTaskAfterVoiceRecognition();
-        resetVoiceUI();
+        resetVoiceUI(target.targetEl);
         virtualKeyboard.updateAutoCaps();
         break;
       case "error":
         preserveDraftedTaskAfterVoiceRecognition();
-        resetVoiceUI();
+        resetVoiceUI(target.targetEl);
         break;
       default:
-        resetVoiceUI();
+        resetVoiceUI(target.targetEl);
         break;
     }
 
@@ -249,4 +277,11 @@ const abortVoiceRecording = (e) => {
   recognition.abort();
 };
 
-export { startVoiceTaskInput, stopVoiceRecording, abortVoiceRecording };
+const addTaskByVioce = (e) => {
+  if (e.target.closest(`[${ACTIONS.SPEECH_TO_TEXT}]`)) {
+    target.targetEl = e.target.closest(`[${ACTIONS.SPEECH_TO_TEXT}]`);
+    startVoiceTaskInput();
+  }
+};
+
+export { addTaskByVioce, stopVoiceRecording, abortVoiceRecording };

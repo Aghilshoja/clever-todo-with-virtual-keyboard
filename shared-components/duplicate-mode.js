@@ -58,62 +58,65 @@ const getLastDescendantElement = (targetContainer, taskId) => {
   return descendantElements.at(-1);
 };
 
+export const performTheTaskDuplication = (taskItem, taskId) => {
+  const sectionItem = taskItem.closest(`[${ATTR.SECTION_ITEM}]`);
+
+  let taskInfo = null;
+  if (sectionItem) {
+    const sectionId = sectionItem.dataset.id;
+    taskInfo = lists.default.duplicateTask(taskId, sectionId);
+  } else {
+    taskInfo = lists.default.duplicateTask(taskId);
+  }
+
+  taskInfo.idMapping.forEach((newId, originalId) => {
+    const originalEl = document.querySelector(
+      `[${ATTR.TASK_ITEM}][data-id="${originalId}"]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
+    );
+
+    if (originalEl) {
+      originalEl.dataset.duplicatedId = newId;
+    }
+  });
+
+  const targetContainer = event.currentTarget;
+
+  const lastDescendantEl = getLastDescendantElement(
+    targetContainer,
+    taskItem.dataset.id,
+  );
+
+  const fragment = updateDOM(taskInfo.duplicatedTask, "duplication");
+
+  if (!taskInfo.duplicatedTask.parentTaskId) {
+    const descendants = lists.default.getAllDescendants(taskItem.dataset.id);
+
+    if (descendants.length === 0) {
+      const template = document.createElement("ul");
+      template.innerHTML = renderTask(taskInfo.duplicatedTask);
+      taskItem.after(template.firstElementChild);
+    } else {
+      if (lastDescendantEl) lastDescendantEl.after(fragment);
+    }
+  } else {
+    if (lastDescendantEl) lastDescendantEl.after(fragment);
+    else taskItem.after(fragment);
+  }
+
+  document.querySelectorAll("[data-duplicated-id]").forEach((el) => {
+    delete el.dataset.duplicatedId;
+  });
+
+  closeOpentoolbars();
+  countTasks();
+};
+
 export const duplicateTask = (event) => {
   if (event.target.closest(`[${ACTIONS.DUPLICATE}]`)) {
     const taskItem = event.target.closest(`[${ATTR.TASK_ITEM}]`);
     if (!taskItem) return;
     const taskId = event.target.dataset.id;
 
-    const sectionItem = taskItem.closest(`[${ATTR.SECTION_ITEM}]`);
-
-    let taskInfo = null;
-    if (sectionItem) {
-      const sectionId = sectionItem.dataset.id;
-      taskInfo = lists.default.duplicateTask(taskId, sectionId);
-    } else {
-      taskInfo = lists.default.duplicateTask(taskId);
-    }
-
-    taskInfo.idMapping.forEach((newId, originalId) => {
-      const originalEl = document.querySelector(
-        `[${ATTR.TASK_ITEM}][data-id="${originalId}"]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
-      );
-
-      if (originalEl) {
-        originalEl.dataset.duplicatedId = newId;
-      }
-    });
-
-    const targetContainer = event.currentTarget;
-
-    const lastDescendantEl = getLastDescendantElement(
-      targetContainer,
-      taskItem.dataset.id,
-    );
-
-    const fragment = updateDOM(taskInfo.duplicatedTask, "duplication");
-
-    if (!taskInfo.duplicatedTask.parentTaskId) {
-      const descendants = lists.default.getAllDescendants(taskItem.dataset.id);
-
-      if (descendants.length === 0) {
-        const template = document.createElement("ul");
-        template.innerHTML = renderTask(taskInfo.duplicatedTask);
-        taskItem.after(template.firstElementChild);
-      } else {
-        if (lastDescendantEl) lastDescendantEl.after(fragment);
-      }
-    } else {
-      if (lastDescendantEl) lastDescendantEl.after(fragment);
-      else taskItem.after(fragment);
-    }
-
-    document.querySelectorAll("[data-duplicated-id]").forEach((el) => {
-      delete el.dataset.duplicatedId;
-    });
-
-    closeOpentoolbars();
+    performTheTaskDuplication(taskItem, taskId);
   }
-
-  countTasks();
 };

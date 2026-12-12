@@ -108,7 +108,7 @@ const createCalendar = (requiredDates) => {
 };
 
 const updateCalendar = (task) => {
-  if (task.dueDate === null) {
+  if (task.dueDate) {
     const date = new Date();
     requiredDates.refYear = date.getFullYear();
     requiredDates.refMonth = date.getMonth();
@@ -118,7 +118,7 @@ const updateCalendar = (task) => {
     requiredDates.navMonth = date.getMonth();
     requiredDates.navDate = date.getDate();
   } else {
-    const date = new Date(task.dueDate);
+    const date = new Date();
     requiredDates.refYear = date.getFullYear();
     requiredDates.refMonth = date.getMonth();
     requiredDates.refDay = date.getDate();

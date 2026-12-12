@@ -36,16 +36,12 @@ const updateDueDateChangeUndoMessage = () => {
   elements.completionStatusLabel.textContent = formattedDueDate;
 };
 
-const updateSingleTaskCompletionUndoMessage = (e, tasksCount) => {
+const updateSingleTaskCompletionUndoMessage = (operationType, tasksCount) => {
   const completionStatus = elements.completionStatusLabel;
-  const activeListCheckbox = e.target.closest(`[${ACTIONS.COMPLETE_TASK}]`);
-  const completedListCheckbox = e.target.closest(
-    `[${ACTIONS.UNCOMPLETE_TASK}]`,
-  );
 
-  if (activeListCheckbox) {
+  if (operationType === "completed") {
     completionStatus.textContent = `${tasksCount} completed`;
-  } else if (completedListCheckbox) {
+  } else if (operationType === "uncompleted") {
     completionStatus.textContent = `${tasksCount} uncompleted`;
   }
 };

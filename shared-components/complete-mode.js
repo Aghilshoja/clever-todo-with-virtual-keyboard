@@ -8,7 +8,12 @@ import {
   updateCounterAfterCompletingOrUncompletingATask,
   updateLabelsOfOperationalButtonsForSelectedTasks,
 } from "./select-tasks.js";
-import { ACTIONS, ATTR, UNDO_STATES } from "../constants/todo-constants.js";
+import {
+  ACTIONS,
+  ATTR,
+  EDIT_MODES,
+  UNDO_STATES,
+} from "../constants/todo-constants.js";
 import { appStateUi } from "./todo-states/states.js";
 import { putSubtaskAtTheEnd } from "./utils/task-dom-utils.js";
 import {
@@ -46,13 +51,8 @@ export const getList = () => {
   );
 };
 
-export const completeTask = (e) => {
-  const clickedCheckbox = e.target.closest(`[${ACTIONS.COMPLETE_TASK}]`);
-  if (!clickedCheckbox) return;
-
-  const taskId = clickedCheckbox.dataset.id;
+export const completeSingleTask = (taskId) => {
   if (!taskId) return;
-
   const tasksContainer = getList();
   if (!tasksContainer) return;
 
@@ -66,7 +66,11 @@ export const completeTask = (e) => {
     );
   });
 
-  const sectionItem = clickedCheckbox.closest(`[${ATTR.SECTION_ITEM}]`);
+  const taskItem = document.querySelector(
+    `[${ATTR.TASK_ITEM}][data-id="${taskId}"]`,
+  );
+
+  const sectionItem = taskItem?.closest(`[${ATTR.SECTION_ITEM}]`);
 
   let taskObject = null;
 
@@ -100,7 +104,7 @@ export const completeTask = (e) => {
   const numberOfCompletedTasks =
     lists.default.getAllDescendants(taskId).length + 1;
 
-  updateSingleTaskCompletionUndoMessage(e, numberOfCompletedTasks);
+  updateSingleTaskCompletionUndoMessage("completed", numberOfCompletedTasks);
   appStateUi.undoOperation.undoType = UNDO_STATES.UNDO_COMPLETED;
   showUndopopup();
   updateLabelsOfOperationalButtonsForSelectedTasks();
@@ -111,4 +115,15 @@ export const completeTask = (e) => {
   /* disable or enable delete, complete, duplicate operation on tasks when in tasks selection */
   disableOrEnableButtons();
   showEmptyStateWhenNoVisibleTasks();
+};
+
+export const completeTask = (e) => {
+  const clickedCheckbox = e.target.closest(`[${ACTIONS.COMPLETE_TASK}]`);
+  if (!clickedCheckbox) return;
+
+  const taskId = clickedCheckbox.dataset.id;
+
+  if (!taskId) return;
+
+  completeSingleTask(taskId);
 };

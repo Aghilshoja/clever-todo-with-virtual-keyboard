@@ -13,7 +13,7 @@ export const activeUlId = {
   ul: "default",
 };
 
-const createdAt = (task) => {
+export const createdAt = (task) => {
   let now = Date.now();
   let createdOrCompletedAt = task.createdAt || task.completedAt;
   const msDifference = now - createdOrCompletedAt;

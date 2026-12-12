@@ -10,6 +10,7 @@ import {
   DELETION_MODES,
   HIDDEN,
   INACTIVE,
+  TERMINAL_MODE,
 } from "../constants/todo-constants.js";
 import { appStateUi } from "./todo-states/states.js";
 
@@ -71,6 +72,48 @@ export const removeTogglerBtn = (taskToRemove) => {
   }
 };
 
+export const performDeletion = (taskId) => {
+  const taskItems = document.querySelectorAll(
+    `[${ATTR.TASK_ITEM}][data-id="${taskId}"]`,
+  );
+
+  if (taskItems.length === 0) return;
+
+  const sectionItem = taskItems[0].closest(`[${ATTR.SECTION_ITEM}]`);
+
+  const taskToRemove = lists.default.getTask(
+    appStateUi.taskId,
+    sectionItem?.dataset.id,
+  );
+
+  const descendantIds = lists.default
+    .getAllDescendants(appStateUi.taskId)
+    .map((task) => task.id);
+
+  if (sectionItem) {
+    const sectionId = sectionItem.dataset.id;
+    if (sectionId) lists.default.deleteTask(appStateUi.taskId, sectionId);
+  } else {
+    lists.default.deleteTask(appStateUi.taskId);
+  }
+
+  elements.warningPopup.dataset[ATTR_STATES.POPUP_STATE] = INACTIVE.POPUP;
+  appStateUi.deletionMode = DELETION_MODES.NONE;
+
+  descendantIds.forEach((id) => {
+    const subtasks = document.querySelectorAll(
+      `[${ATTR.TASK_ITEM}][data-id="${id}"]`,
+    );
+    subtasks.forEach((el) => el.remove());
+  });
+  taskItems.forEach((taskEl) => taskEl.remove());
+
+  removeTogglerBtn(taskToRemove);
+
+  handleEmptyTaskStateUi();
+  countTasks();
+};
+
 export const deleteTask = (e) => {
   const isSingleTaskDeletion =
     appStateUi.deletionMode === DELETION_MODES.SINGLE;
@@ -78,63 +121,31 @@ export const deleteTask = (e) => {
     e.target.closest(`[${ACTIONS.CONFIRM_DELETION}]`) &&
     isSingleTaskDeletion
   ) {
-    const taskItems = document.querySelectorAll(
-      `[${ATTR.TASK_ITEM}][data-id="${appStateUi.taskId}"]`,
-    );
-
-    if (taskItems.length === 0) return;
-
-    const sectionItem = taskItems[0].closest(`[${ATTR.SECTION_ITEM}]`);
-
-    const taskToRemove = lists.default.getTask(
-      appStateUi.taskId,
-      sectionItem?.dataset.id,
-    );
-
-    const descendantIds = lists.default
-      .getAllDescendants(appStateUi.taskId)
-      .map((task) => task.id);
-
-    if (sectionItem) {
-      const sectionId = sectionItem.dataset.id;
-      if (sectionId) lists.default.deleteTask(appStateUi.taskId, sectionId);
-    } else {
-      lists.default.deleteTask(appStateUi.taskId);
-    }
-
-    elements.warningPopup.dataset[ATTR_STATES.POPUP_STATE] = INACTIVE.POPUP;
-    appStateUi.deletionMode = DELETION_MODES.NONE;
-
-    descendantIds.forEach((id) => {
-      const subtasks = document.querySelectorAll(
-        `[${ATTR.TASK_ITEM}][data-id="${id}"]`,
-      );
-      subtasks.forEach((el) => el.remove());
-    });
-    taskItems.forEach((taskEl) => taskEl.remove());
-
-    removeTogglerBtn(taskToRemove);
+    performDeletion(appStateUi.taskId);
   }
-
-  handleEmptyTaskStateUi();
-  countTasks();
 };
 
-const showSingleTaskDeletionWarning = (e) => {
-  const taskItem = e.target.closest(`[${ATTR.TASK_ITEM}]`);
-  appStateUi.taskId = taskItem.dataset.id;
-
+const deletePopup = (taskItem) => {
   elements.warningPopup.dataset[ATTR_STATES.POPUP_STATE] = ACTIVE.POPUP;
   const taskEl = taskItem.querySelector(`[${ATTR.MAIN_TASK_TEXT}]`);
   if (!taskEl) return;
 
   elements.warningMessage.innerHTML = `This will permanently delete "${taskEl.textContent}" and can't be undone`;
   elements.deleteHeading.textContent = "Delete task?";
-  appStateUi.deletionMode = DELETION_MODES.SINGLE;
+};
+
+const showSingleTaskDeletionWarning = (e) => {
+  const taskItem = e.target.closest(`[${ATTR.TASK_ITEM}]`);
+  appStateUi.taskId = taskItem.dataset.id;
+
+  deletePopup(taskItem);
 };
 
 export const warnDeletion = (e) => {
-  if (e.target.closest(`[${ACTIONS.DELETE}]`)) showSingleTaskDeletionWarning(e);
+  appStateUi.deletionMode = DELETION_MODES.SINGLE;
+  if (e?.target.closest(`[${ACTIONS.DELETE}]`)) {
+    showSingleTaskDeletionWarning(e);
+  }
 };
 
 export const closeWarningDeletionPopup = (e) => {

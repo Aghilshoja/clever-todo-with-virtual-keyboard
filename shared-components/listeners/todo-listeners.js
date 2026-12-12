@@ -3,7 +3,7 @@ import { openKeyboardToAddATask } from "../add-task-relative-to-selected-task.js
 import { addTask } from "../add-task.js";
 import {
   abortVoiceRecording,
-  startVoiceTaskInput,
+  addTaskByVioce,
   stopVoiceRecording,
 } from "../add-task-by-voice.js";
 import { closeToolbar } from "../closeToolbarOnPageClick.js";
@@ -77,6 +77,32 @@ import { enterSubTaskModeUi } from "../subtask/enter-subtask-mode.js";
 import { toggleSubTasksVisibility } from "../subtask/toggle-subtask-visibility.js";
 import { handleSeveralTasksCompletion } from "../handle-several-tasks-completion.js";
 import { handleSeveralTasksUncompletion } from "../handle-several-tasks-uncompletion.js";
+import {
+  deactivateTerminal,
+  toggleTerminalActivation,
+} from "../task-manager-terminal/toggle-terminal-activation.js";
+import {
+  createResizeHandles,
+  handleTerminalResizeEnd,
+  handleTerminalResizeMove,
+  handleTerminalResizeStart,
+} from "../task-manager-terminal/resize-terminal.js";
+import {
+  handleTerminalDragEnd,
+  handleTerminalDragStart,
+  handleTerminalMove,
+} from "../task-manager-terminal/reposition-terminal.js";
+import {
+  enlargeTerminalContent,
+  handleTerminaContantSizeByShortcuts,
+  shrinkTerminalcontent,
+} from "../task-manager-terminal/terminal-content-size.js";
+import { openSettingsPage } from "../../app-settings/open-settings.js";
+import { closeSettingsPage } from "../../app-settings/close-settings.js";
+import {
+  resetTerminalPosition,
+  resetTerminalSize,
+} from "../../app-settings/reset-settings-to-default.js";
 
 export const registerTodoListeners = () => {
   elements.warningPopup.addEventListener("click", deleteTask);
@@ -107,7 +133,7 @@ export const registerTodoListeners = () => {
   elements.selectionBarMenu.addEventListener("click", openKeyboardToAddATask);
   elements.batchDueDateBtn.addEventListener("click", showCalendar);
   elements.submitTask.addEventListener("click", addTask);
-  elements.speechToTextBtn.addEventListener("click", startVoiceTaskInput);
+  document.addEventListener("click", addTaskByVioce);
   document.addEventListener("click", abortVoiceRecording);
   document.addEventListener("click", stopVoiceRecording);
   elements.showCompletedTasksBtn.addEventListener(
@@ -135,6 +161,23 @@ export const registerTodoListeners = () => {
   elements.sectionListContainer.addEventListener("click", warnSectionDeletion);
   elements.sectionListContainer.addEventListener("click", editSection);
   elements.sectionListContainer.addEventListener("click", duplicateSection);
+  elements.terminalVisibilityToggler.addEventListener(
+    "click",
+    toggleTerminalActivation,
+  );
+
+  elements.closeTerminalEl.addEventListener("click", deactivateTerminal);
+  elements.enlargeTerminalEl.addEventListener("click", enlargeTerminalContent);
+  elements.shrinkTerminalEl.addEventListener("click", shrinkTerminalcontent);
+  document.addEventListener("keydown", handleTerminaContantSizeByShortcuts);
+  elements.showAppSettings.addEventListener("click", openSettingsPage);
+  elements.closeSettingsEl.addEventListener("click", closeSettingsPage);
+  elements.resetTerminalPositionEl.addEventListener(
+    "click",
+    resetTerminalPosition,
+  );
+
+  elements.resetTerminalSizeEl.addEventListener("click", resetTerminalSize);
 };
 
 export const addTaskListeners = (list) => {
@@ -162,4 +205,60 @@ export const addDragAndDropListeners = (list) => {
   list.addEventListener("dragleave", draggedLeave);
   list.addEventListener("drop", dropTarget);
   list.addEventListener("dragend", draggedEndTask);
+};
+
+export const initializeTerminalResizing = () => {
+  createResizeHandles();
+
+  elements.terminalContainer.addEventListener(
+    "pointerdown",
+    handleTerminalResizeStart,
+  );
+
+  elements.terminalContainer.addEventListener(
+    "pointermove",
+    handleTerminalResizeMove,
+  );
+
+  elements.terminalContainer.addEventListener(
+    "pointerup",
+    handleTerminalResizeEnd,
+  );
+
+  elements.terminalContainer.addEventListener(
+    "pointercancel",
+    handleTerminalResizeEnd,
+  );
+
+  elements.terminalContainer.addEventListener(
+    "lostpointercapture",
+    handleTerminalResizeEnd,
+  );
+};
+
+export const initializeTerminalDragging = () => {
+  elements.terminalContainer.addEventListener(
+    "pointerdown",
+    handleTerminalDragStart,
+  );
+
+  elements.terminalContainer.addEventListener(
+    "pointermove",
+    handleTerminalMove,
+  );
+
+  elements.terminalContainer.addEventListener(
+    "pointerup",
+    handleTerminalDragEnd,
+  );
+
+  elements.terminalContainer.addEventListener(
+    "pointercancel",
+    handleTerminalDragEnd,
+  );
+
+  elements.terminalContainer.addEventListener(
+    "lostpointercapture",
+    handleTerminalDragEnd,
+  );
 };

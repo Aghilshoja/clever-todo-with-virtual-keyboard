@@ -7,8 +7,9 @@ import { disableSubmitIfInputEmpty } from "../keyboard-view/keyboard-input-behav
 import {
   ATTRIBUTES,
   KEYBOARD_STATES,
-  LOCAL_STORAGE_KEY,
+  LOCAL_STORAGE_KEYS,
   PLACEHOLDERS,
+  TERMINAL,
 } from "../constants/keyboard-constants.js";
 import { virtualKeyboard } from "../keyboard-controler/keyboard-controler.js";
 import { elements } from "../todos-controller/todos-controller.js";
@@ -20,30 +21,32 @@ import { keyboardUiState } from "../keyboard-view/keyboard-states/states.js";
 
 export const updateEditorState = (key, value) => {
   const savedData =
-    JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY.TEXT_EDITOR)) || {};
+    JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEYS.TEXT_EDITOR)) || {};
   savedData[key] = value;
   localStorage.setItem(
-    LOCAL_STORAGE_KEY.TEXT_EDITOR,
+    LOCAL_STORAGE_KEYS.TEXT_EDITOR,
     JSON.stringify(savedData),
   );
 };
 
 export const saveInputText = () => {
   const caretState =
-    JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY.TEXT_EDITOR)) || {};
+    JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEYS.TEXT_EDITOR)) || {};
 
   const isNoEditMode = appStateUi.activeMode === EDIT_MODES.NO_MODES;
 
-  if (
-    isNoEditMode &&
-    keyboardUiState.activePlaceholder === PLACEHOLDERS.ENTER_TASK
-  ) {
+  const isTerminalActive =
+    keyboardUiState.activePlaceholder === TERMINAL.TERMINAL_MODE;
+
+  const isDefaultPlaceholder = PLACEHOLDERS.EDIT_TASK;
+
+  if ((isNoEditMode && isDefaultPlaceholder) || isTerminalActive) {
     caretState.caretPosition = virtualKeyboard.caretManeger.caretPosition;
     caretState.draftedNewTask = virtualKeyboard.caretManeger.text;
   }
 
   localStorage.setItem(
-    LOCAL_STORAGE_KEY.TEXT_EDITOR,
+    LOCAL_STORAGE_KEYS.TEXT_EDITOR,
     JSON.stringify(caretState),
   );
 };
@@ -67,7 +70,7 @@ const restoreInputPlaceholder = (input) => {
 export const loadDraftedInputText = () => {
   const input = elements.inputElement;
   const savedData = JSON.parse(
-    localStorage.getItem(LOCAL_STORAGE_KEY.TEXT_EDITOR),
+    localStorage.getItem(LOCAL_STORAGE_KEYS.TEXT_EDITOR),
   );
   if (!savedData) return;
   const { caretPosition, draftedNewTask, appState } = savedData;
@@ -86,5 +89,8 @@ export const loadDraftedInputText = () => {
   } else if (draftedNewTask && draftedNewTask !== PLACEHOLDERS.ENTER_TASK) {
     virtualKeyboard.caretManeger.text = draftedNewTask;
     loadDraft(input, draftedNewTask);
-  } else input.dataset[ATTRIBUTES.INPUT_CARET] = "";
+  } else {
+    input.dataset[ATTRIBUTES.INPUT_CARET] = "";
+    virtualKeyboard.resetCaretState();
+  }
 };

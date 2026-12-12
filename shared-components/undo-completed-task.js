@@ -99,7 +99,7 @@ const buildToolbarActiveTask = (task) => {
   return taskItem;
 };
 
-const undoCompletedTask = () => {
+export const undoCompletedTask = () => {
   const originalTaskObject = appStateUi.undoOperation.originalTaskObject;
 
   disableOrEnableButtons();
