@@ -37,7 +37,7 @@ export const renderKeyPreviewPopup = (keyElement) => {
   elements.previewFeedback.style.top = `${rect.top - 75}px`;
   elements.previewFeedback.style.right = `${rect.right}px`;
   elements.previewFeedback.style.left = `${rect.left - 7}px`;
-  elements.previewFeedback.style.opacity = "1";
+  elements.previewFeedback.style.display = "flex";
   elements.previewFeedback.style.width = `${keysOffsetWidth + 17}px`;
 };
 
@@ -48,7 +48,7 @@ export const hideKeyPreview = () => {
   }
 
   keyboardUiState.previewFeedbackTimer = setTimeout(() => {
-    elements.previewFeedback.style.opacity = "0";
+    elements.previewFeedback.style.display = "none";
   }, 300);
 
   if (keyboardUiState.dragStartTimer)
