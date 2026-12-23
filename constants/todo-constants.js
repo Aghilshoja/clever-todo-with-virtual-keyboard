@@ -95,6 +95,13 @@ export const ATTR = {
   TERMINAL_BAR: "data-terminal-bar",
   SETTINGS_CONTAINER: "data-app-settings",
   TERMINAL_CONFIMATION_MSG_DELETE: "data-terminal-delete-confirmation",
+  SEARCH_MODE_CONTAINER: "data-search-mode",
+  SEARCH_SECTION_LIST: "data-search-section-list",
+  SEARCH_DEFAULT_LIST: "data-search-default-list",
+  SECTION_EMPTY: "data-search-section-empty",
+  DEFAULT_EMPTY: "data-search-default-empty",
+  TASK_TOOLBAR: "data-task-toolbar",
+  SEARCH_MODE_SECTION_NAME: "data-search-mode-section-name",
 };
 
 // elements that perform actions
@@ -191,6 +198,8 @@ export const ACTIONS = {
   SHOW_APP_SETTINGS: 'data-action="open-app-settings"',
   RESET_TERMINAL_POSITION: 'data-action="reset-terminal-position"',
   RESET_TERMINAL_SIZE: 'data-action="reset-terminal-size"',
+  SEARCH_TASKS: 'data-action="search-tasks"',
+  EXIT_SEARCH_MODE: 'data-action="exit-search-mode"',
 };
 
 // check states using selectors
@@ -297,6 +306,7 @@ export const ATTR_STATES = {
   MAIN_SUBTASK_TOGGLER: "mainSubtaskTogglerState",
   TERMINAL_SECTION: "terminalContainerVisibilityState",
   SETTINGS_CONTAINER: "appSettingsState",
+  SEARCH_MODE: "searchModeState",
 };
 
 export const VISIBLE = {
@@ -349,6 +359,7 @@ export const OPEN = {
   HISTROY_DROP_LIST: "open",
   HISTORY_SECTION: "open",
   SECTION_MENU: "open",
+  SEARCH_MODE: "open",
 };
 
 export const CLOSED = {
@@ -361,6 +372,7 @@ export const CLOSED = {
   HISTROY_DROP_LIST: "closed",
   HISTORY_SECTION: "closed",
   SECTION_MENU: "closed",
+  SEARCH_MODE: "closed",
 };
 
 export const ACTIVE = {
@@ -476,3 +488,5 @@ export const TODO_LOCAL_STORAGE_KEYS = {
   TERMINAL_POSITION: "terminal-position",
   TERMINAL_SIZE: "resized-terminal",
 };
+
+export const SEARCH_MODE = "search tasks";

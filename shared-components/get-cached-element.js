@@ -356,6 +356,25 @@ export const getCachedElements = () => {
       `[${ACTIONS.RESET_TERMINAL_SIZE}]`,
       "resetTerminalSizeEl",
     ),
+    searchTaskbtn: requireElement(`[${ACTIONS.SEARCH_TASKS}]`, "searchTaskBtn"),
+    exitSearchModebtn: requireElement(
+      `[${ACTIONS.EXIT_SEARCH_MODE}]`,
+      "exitSearchModebtn",
+    ),
+    searchModeContainer: requireElement(
+      `[${ATTR.SEARCH_MODE_CONTAINER}]`,
+      "searchModeContainer",
+    ),
+    searchSectionList: requireElement(
+      `[${ATTR.SEARCH_SECTION_LIST}]`,
+      "searchSectionList",
+    ),
+    searchDefaultList: requireElement(
+      `[${ATTR.SEARCH_DEFAULT_LIST}]`,
+      "searchDefaultlist",
+    ),
+    defaultEmptyEl: requireElement(`[${ATTR.DEFAULT_EMPTY}]`, "defaultEmptyel"),
+    sectionEmptyEl: requireElement(`[${ATTR.SECTION_EMPTY}]`, "sectionEmptyEl"),
     /* end of the elements that are related to the task manager */
   };
   return elements;

@@ -45,6 +45,8 @@ const initTodo = () => {
   [${ATTR.DEFAULT_LIST}][data-id="${activeUlId.ul}"]`);
   if (!listContainer) return;
   addTaskListeners(listContainer);
+  addTaskListeners(elements.searchDefaultList);
+  addTaskListeners(elements.searchSectionList);
 
   addDragAndDropListeners(listContainer);
   addDragAndDropListeners(elements.sectionListContainer);

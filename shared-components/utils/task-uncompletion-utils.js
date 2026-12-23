@@ -2,19 +2,26 @@ import { ATTR } from "../../constants/todo-constants.js";
 import { lists } from "../../todos-controller/todos-controller.js";
 import { updateDOM } from "./task-dom-utils.js";
 
-const prepareDOM = (taskObject) => {
+const prepareDOM = (taskObject, tasksContainer) => {
   const OPERATION_TYPE = "uncompletion";
 
-  const fragment = updateDOM(taskObject, OPERATION_TYPE);
+  const fragment = updateDOM(
+    taskObject,
+    OPERATION_TYPE,
+    undefined,
+    undefined,
+    tasksContainer,
+    true,
+  );
 
   return fragment;
 };
 
 const appendTaskToCorrectList = (taskObject, currentList) => {
   const SUBTASKS_CON = ATTR.SUBTASKS_CONTAINER;
-  const fragment = prepareDOM(taskObject);
+  const fragment = prepareDOM(taskObject, currentList);
   if ("parentTaskId" in taskObject) {
-    const parentEl = document.querySelector(
+    const parentEl = currentList.querySelector(
       `[${ATTR.TASK_ITEM}][data-id="${taskObject.parentTaskId}"]:not([${SUBTASKS_CON}] *)`,
     );
 
@@ -52,14 +59,15 @@ const restoreBranchSiblingOrder = (
   parentAncestor,
   activeTaskObject,
   ancestors,
+  tasksContainer,
 ) => {
-  const parentEl = document.querySelector(
+  const parentEl = tasksContainer.querySelector(
     `[${ATTR.TASK_ITEM}][data-id="${parentAncestor.id}"]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
   );
 
   if (!parentEl) return;
 
-  const directlyClickedEl = document.querySelector(
+  const directlyClickedEl = tasksContainer.querySelector(
     `[${ATTR.TASK_ITEM}][data-id="${activeTaskObject.id}"]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
   );
 
@@ -68,7 +76,7 @@ const restoreBranchSiblingOrder = (
   );
 
   const taskEls = Array.from(
-    document.querySelectorAll(
+    tasksContainer.querySelectorAll(
       `[${ATTR.TASK_ITEM}]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
     ),
   );
@@ -88,7 +96,6 @@ const restoreBranchSiblingOrder = (
     while (previousEl && previousEl.dataset.isCompleted === "false") {
       const isCompleted =
         previousEl?.previousElementSibling?.dataset.isCompleted === "true";
-
       if (isCompleted) break;
 
       previousEl = previousEl.previousElementSibling;
@@ -99,17 +106,17 @@ const restoreBranchSiblingOrder = (
     );
 
     const fragment = localParent
-      ? prepareDOM(localParent)
-      : prepareDOM(activeTaskObject);
+      ? prepareDOM(localParent, tasksContainer)
+      : prepareDOM(activeTaskObject, tasksContainer);
 
     parentEl.after(fragment);
 
-    const immediateParentEl = document.querySelector(
+    const immediateParentEl = tasksContainer.querySelector(
       `[${ATTR.TASK_ITEM}][data-id="${activeTaskObject.parentTaskId}"]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
     );
 
     if (immediateParentEl) {
-      const directlyClickedEl = prepareDOM(activeTaskObject);
+      const directlyClickedEl = prepareDOM(activeTaskObject, tasksContainer);
       immediateParentEl.after(directlyClickedEl);
     }
   }
@@ -124,14 +131,14 @@ const restoreRootTaskToActiveList = (
 ) => {
   rootTask.isCompleted = false;
 
-  const rootTaskElement = prepareDOM(rootTask);
+  const rootTaskElement = prepareDOM(rootTask, tasksContainer);
 
   tasksContainer.prepend(rootTaskElement);
 
   const highestAncestor = parentAncestor || activeTaskObject;
 
-  const fragment = prepareDOM(highestAncestor);
-  const rootParentEl = document.querySelector(
+  const fragment = prepareDOM(highestAncestor, tasksContainer);
+  const rootParentEl = tasksContainer.querySelector(
     `[${ATTR.TASK_ITEM}][data-id="${rootTask.id}"]`,
   );
 
@@ -140,7 +147,12 @@ const restoreRootTaskToActiveList = (
   }
 
   if (parentAncestor && parentAncestor.id !== activeTaskObject.id) {
-    restoreBranchSiblingOrder(parentAncestor, activeTaskObject, ancestors);
+    restoreBranchSiblingOrder(
+      parentAncestor,
+      activeTaskObject,
+      ancestors,
+      tasksContainer,
+    );
   }
 };
 
@@ -149,16 +161,22 @@ const restoreAncestorBranchAfterRoot = (
   rootTask,
   activeTaskObject,
   ancsectors,
+  tasksContainer,
 ) => {
-  const fragment = prepareDOM(parentAncestor);
+  const fragment = prepareDOM(parentAncestor, tasksContainer);
 
-  const rootParentEl = document.querySelector(
+  const rootParentEl = tasksContainer.querySelector(
     `[${ATTR.TASK_ITEM}][data-id="${rootTask.id}"]`,
   );
 
   if (rootParentEl) rootParentEl.after(fragment);
 
-  restoreBranchSiblingOrder(parentAncestor, activeTaskObject, ancsectors);
+  restoreBranchSiblingOrder(
+    parentAncestor,
+    activeTaskObject,
+    ancsectors,
+    tasksContainer,
+  );
 };
 
 const activateIntermediateAncestorsAndPreserveCompletedDescendants = (
@@ -175,10 +193,11 @@ const restoreBranchAfterAncestor = (
   branchRoot,
   parentAncestor,
   activeTaskObject,
+  tasksContainer,
 ) => {
-  const fragment = prepareDOM(branchRoot);
+  const fragment = prepareDOM(branchRoot, tasksContainer);
 
-  const parentElement = document.querySelector(
+  const parentElement = tasksContainer.querySelector(
     `[${ATTR.TASK_ITEM}][data-id="${parentAncestor.id}"]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
   );
 
@@ -186,12 +205,12 @@ const restoreBranchAfterAncestor = (
     parentElement.after(fragment);
   }
 
-  const parentEl = document.querySelector(
+  const parentEl = tasksContainer.querySelector(
     `[${ATTR.TASK_ITEM}][data-id="${activeTaskObject.parentTaskId}"]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
   );
 
   if (parentEl) {
-    const fragment = prepareDOM(activeTaskObject);
+    const fragment = prepareDOM(activeTaskObject, tasksContainer);
     parentEl.after(fragment);
   }
 };
@@ -231,6 +250,7 @@ export const restoreTaskBranchAfterUncompletion = (
       rootTaskOb,
       activeTaskObject,
       ancestors,
+      tasksContainer,
     );
   } else if (hasCompletedIntermediateAncestor(ancestors, parentAncestor)) {
     const excludedParent = excludeHighestAncestor(ancestors, parentAncestor);
@@ -254,6 +274,7 @@ export const restoreTaskBranchAfterUncompletion = (
           localParent,
           parentAncestor,
           activeTaskObject,
+          tasksContainer,
         );
       }
     } else {
@@ -268,17 +289,17 @@ export const restoreTaskBranchAfterUncompletion = (
       immediateParent.isCompleted = false;
       parentOfImmediateParent.isCompleted = false;
 
-      const mainParentEl = document.querySelector(
+      const mainParentEl = tasksContainer.querySelector(
         `[${ATTR.TASK_ITEM}][data-id="${parentOfImmediateParent.id}"]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
       );
 
       if (mainParentEl) {
-        const fragment = prepareDOM(immediateParent);
+        const fragment = prepareDOM(immediateParent, tasksContainer);
         mainParentEl.after(fragment);
 
-        const uncompletedTaskEl = prepareDOM(activeTaskObject);
+        const uncompletedTaskEl = prepareDOM(activeTaskObject, tasksContainer);
 
-        const parentEl = document.querySelector(
+        const parentEl = tasksContainer.querySelector(
           `[${ATTR.TASK_ITEM}][data-id="${immediateParent.id}"]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
         );
 

@@ -1,5 +1,5 @@
-import { ACTIONS, ATTR } from "../../constants/todo-constants.js";
-import { lists } from "../../todos-controller/todos-controller.js";
+import { ACTIONS, ATTR, SEARCH_MODE } from "../../constants/todo-constants.js";
+import { elements, lists } from "../../todos-controller/todos-controller.js";
 import { addTaskListeners } from "../listeners/todo-listeners.js";
 import { appStateUi } from "../todo-states/states.js";
 import {
@@ -8,6 +8,31 @@ import {
 } from "../truncate-task.js";
 import { updateDOM } from "../utils/task-dom-utils.js";
 import { createSection } from "./section-dom-operation.js";
+
+const getSearchOriginialSection = (sectionId) => {
+  const originalSearchSection = elements.searchSectionList.querySelector(
+    `[${ATTR.SECTION_ITEM}][data-id="${sectionId}"]`,
+  );
+
+  const duplicatedSectionElement = createSection();
+  const searchSectionList = duplicatedSectionElement.querySelector(
+    `[${ATTR.SECTION_LIST}]`,
+  );
+
+  return { originalSearchSection, searchSectionList, duplicatedSectionElement };
+};
+
+const preserveDOMOrder = (idMapping, originalSection) => {
+  idMapping.forEach((newId, originalId) => {
+    const originalEl = originalSection.querySelector(
+      `[${ATTR.TASK_ITEM}][data-id="${originalId}"]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
+    );
+
+    if (originalEl) {
+      originalEl.dataset.duplicatedId = newId;
+    }
+  });
+};
 
 const duplicateSection = (e) => {
   if (!e.target.closest(`[${ACTIONS.DUPLICATE_SECTION}]`)) return;
@@ -34,26 +59,24 @@ const duplicateSection = (e) => {
   if (!sectionList) return;
 
   // Mark original task elements so updateDOM can preserve their DOM order.
-  idMapping.forEach((newId, originalId) => {
-    const originalEl = originalSection.querySelector(
-      `[${ATTR.TASK_ITEM}][data-id="${originalId}"]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
-    );
+  preserveDOMOrder(idMapping, originalSection);
 
-    if (originalEl) {
-      originalEl.dataset.duplicatedId = newId;
-    }
-  });
-
-  const buildDuplicatedTaskTree = (task) => {
-    return updateDOM(task, "duplication");
-  };
+  const { originalSearchSection, searchSectionList, duplicatedSectionElement } =
+    getSearchOriginialSection(sectionId);
 
   for (const task of duplicatedSection.tasks) {
-    const taskElement = buildDuplicatedTaskTree(task);
+    const taskElement = updateDOM(task, "duplication");
     if (!taskElement) continue;
 
-    if (task.isCompleted) sectionList.appendChild(taskElement);
-    else sectionList.prepend(taskElement);
+    if (task.isCompleted) {
+      sectionList.appendChild(taskElement.cloneNode(true));
+      if (appStateUi.searchMode === SEARCH_MODE && searchSectionList)
+        searchSectionList.appendChild(taskElement);
+    } else {
+      sectionList.prepend(taskElement.cloneNode(true));
+      if (appStateUi.searchMode === SEARCH_MODE && searchSectionList)
+        searchSectionList.appendChild(taskElement);
+    }
   }
 
   originalSection
@@ -61,6 +84,8 @@ const duplicateSection = (e) => {
     .forEach((el) => delete el.dataset.duplicatedId);
 
   originalSection.after(duplicatedSectionEl);
+  if (appStateUi.searchMode === SEARCH_MODE)
+    originalSearchSection.after(duplicatedSectionElement);
 
   truncateSectionDescription();
   truncateSectionName();

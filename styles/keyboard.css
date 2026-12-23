@@ -423,6 +423,13 @@
   background-color: var(--PRIMARY-COLOR);
 }
 
+[data-input-in-search-mode] {
+  width: 100%;
+  border: 2px solid black;
+  border-radius: 20px;
+  padding: 0.5rem 0 0.5rem 0.5rem;
+}
+
 @keyframes blink {
   50% {
     opacity: 0;

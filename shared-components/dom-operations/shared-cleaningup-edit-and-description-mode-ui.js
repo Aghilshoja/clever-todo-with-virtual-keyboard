@@ -19,6 +19,7 @@ import {
   EDIT_MODES,
   HIDDEN,
   INACTIVE,
+  SEARCH_MODE,
 } from "../../constants/todo-constants.js";
 import { getRepetitiveElements } from "./shared-entering-edit-or-description-modes-ui.js";
 import { closeKeyboard } from "../../keyboard-view/closeKeyboardOnBodyClick.js";
@@ -31,14 +32,25 @@ const renderUnrelatedElements = () => {
   const unrelatedEls = document.querySelectorAll(
     `[${CHECK_STATES.UNRELATED_ELS}]`,
   );
+
   if (unrelatedEls)
     unrelatedEls.forEach((unrelatedEls) => {
       delete unrelatedEls.dataset[ATTR_STATES.UNRELATED_ELS];
     });
+
+  if (appStateUi.searchMode === SEARCH_MODE) {
+    elements.unrelatedKeyboardOptions.forEach(
+      (fade) =>
+        (fade.dataset[ATTR_STATES.UNRELATED_ELS] = HIDDEN.UNRELATED_ELS),
+    );
+    elements.inputElement.dataset[KEYBOARD_STATES.INPUT_IN_SEARCH_MODE] = "";
+  }
 };
 
 const putInputElementWhereThatWas = () => {
-  elements.circleEl.after(elements.inputElement);
+  appStateUi.searchMode === SEARCH_MODE
+    ? elements.exitSearchModebtn.after(elements.inputElement)
+    : elements.circleEl.after(elements.inputElement);
 };
 
 const cleanupEditModeUi = (toolbar) => {
@@ -128,8 +140,11 @@ const restoreDraftBackupAfterEditMode = () => {
   loadKeyBoardPosition();
 };
 
-const resetOtherPartsAsWell = (event) => {
-  keyboardUiState.activePlaceholder = PLACEHOLDERS.ENTER_TASK;
+const resetOtherPartsAsWell = () => {
+  // if tasks are edited in search mode remain in search mode after save or exit
+  appStateUi.searchMode === SEARCH_MODE
+    ? (keyboardUiState.activePlaceholder = SEARCH_MODE)
+    : (keyboardUiState.activePlaceholder = PLACEHOLDERS.ENTER_TASK);
   restoreDraftBackupAfterEditMode();
   disableSubmitIfInputEmpty();
   closeKeyboard();

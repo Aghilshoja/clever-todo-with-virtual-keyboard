@@ -7,6 +7,7 @@ import {
   DUE_DATE_STATES,
   EDIT_MODES,
   INACTIVE,
+  SEARCH_MODE,
   UNDO_STATES,
 } from "../../constants/todo-constants.js";
 import { virtualKeyboard } from "../../keyboard-controler/keyboard-controler.js";
@@ -329,13 +330,24 @@ const quickDateActions = {
   },
 
   updateTaskDate(taskItem, taskDueDate) {
-    const dueDateEls = taskItem.querySelectorAll(
-      `[${ACTIONS.TASK_DATE}], [${ATTR.VISIBLE_DUE_DATE}]`,
-    );
+    const taskItems = [
+      taskItem,
+      ...document.querySelectorAll(
+        `[${ATTR.TASK_ITEM}][data-id="${taskItem.dataset.id}"]`,
+      ),
+    ];
 
-    if (taskDueDate)
+    const dueDateEls = taskItems.flatMap((item) => [
+      ...item.querySelectorAll(
+        `[${ACTIONS.TASK_DATE}], [${ATTR.VISIBLE_DUE_DATE}]`,
+      ),
+    ]);
+
+    if (taskDueDate) {
       quickDateActions.renderDueDateLabel(dueDateEls, taskDueDate);
-    else quickDateActions.renderNoDateLabel(dueDateEls);
+    } else {
+      quickDateActions.renderNoDateLabel(dueDateEls);
+    }
   },
 
   checkIfUsersPickedTime(dueDate) {
@@ -359,15 +371,21 @@ const quickDateActions = {
   },
 
   applyQuickDateSelection(dueDate) {
-    const { taskId, taskItem } = getTaskItem();
+    const { taskId, taskItem, sectionId } = getTaskItem();
     const setDueDateTime = quickDateActions.checkIfUsersPickedTime(dueDate);
     appStateUi.hasTime = true;
-    lists.default.setDueDate(taskId, setDueDateTime, appStateUi.hasTime);
+    lists.default.setDueDate(
+      taskId,
+      setDueDateTime,
+      appStateUi.hasTime,
+      sectionId,
+    );
     quickDateActions.updateTaskDate(taskItem, setDueDateTime);
     quickDateActions.closeDateEditor();
   },
 
   applyQuickDateToSelectedTasks(dueDate) {
+    const { sectionId } = getTaskItem();
     const setDueDateTime = quickDateActions.checkIfUsersPickedTime(dueDate);
     appStateUi.hasTime = true;
     const { taskIds, selectedTaskItems } = getSelectedTasksToSetDateOn();
@@ -378,6 +396,7 @@ const quickDateActions = {
       taskIds,
       setDueDateTime,
       appStateUi.hasTime,
+      sectionId,
     );
 
     selectedTaskItems.forEach((taskEl) =>
@@ -416,11 +435,13 @@ const quickDateActions = {
   },
 
   handleNoDate() {
+    const { taskItem, taskId, sectionId } = getTaskItem();
+
     if (appStateUi.activeMode === EDIT_MODES.EDIT_MULTIPLE_TASK) {
       const { taskIds, selectedTaskItems } = getSelectedTasksToSetDateOn();
 
       for (let i = 0; i < taskIds.length; i++) {
-        const task = lists.default.getTask(taskIds[i]);
+        const task = lists.default.getTask(taskIds[i], sectionId);
         task.hasTime = false;
         task.dueDate = null;
       }
@@ -429,11 +450,11 @@ const quickDateActions = {
       );
       exitTaskSelection();
     } else {
-      const { taskItem, taskId } = getTaskItem();
-      const taskObject = lists.default.getTask(taskId);
+      const taskObject = lists.default.getTask(taskId, sectionId);
       taskObject.dueDate = null;
       taskObject.hasTime = false;
 
+      appStateUi.taskDAteObject = taskObject;
       quickDateActions.updateTaskDate(taskItem);
     }
     quickDateActions.closeDateEditor();

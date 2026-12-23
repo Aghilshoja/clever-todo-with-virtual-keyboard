@@ -1,4 +1,4 @@
-import { lists } from "../todos-controller/todos-controller.js";
+import { elements, lists } from "../todos-controller/todos-controller.js";
 import { countTasks } from "./count-tasks.js";
 import { showUndopopup } from "./undo-completed-task.js";
 import {
@@ -8,7 +8,7 @@ import {
 import {
   ACTIONS,
   ATTR,
-  EDIT_MODES,
+  SEARCH_MODE,
   UNDO_STATES,
 } from "../constants/todo-constants.js";
 import { appStateUi } from "./todo-states/states.js";
@@ -22,6 +22,7 @@ import {
   updateSingleTaskCompletionUndoMessage,
 } from "./utils/task-undo-utils.js";
 import { handleEmptyTaskStateUi } from "./delete-mode.js";
+import { searchTasks } from "./search-tasks.js";
 
 const countNewlyUncompletedTasks = (rootTask) => {
   const previousStates = appStateUi.undoOperation.previousCompletionStates;
@@ -89,7 +90,7 @@ export const uncompleteSingleTask = (taskid) => {
     );
   });
 
-  if (currentParent.hasAttribute(ATTR.SECTION_LIST)) {
+  if (currentParent.hasAttribute(ATTR.SECTION_ITEM)) {
     const sectionId = currentParent.dataset.id;
     if (sectionId) {
       activeTaskObject = lists.default.moveTaskFromCompletedToActive(
@@ -107,12 +108,30 @@ export const uncompleteSingleTask = (taskid) => {
         sectionList,
         sectionId,
       );
+
+    if (appStateUi.searchMode === SEARCH_MODE) {
+      const searchSectionList = elements.searchSectionList.querySelector(
+        `[${ATTR.SECTION_LIST}][data-id="${sectionId}"]`,
+      );
+
+      if (searchSectionList) {
+        restoreTaskBranchAfterUncompletion(
+          activeTaskObject,
+          searchSectionList,
+          sectionId,
+        );
+      }
+    }
   } else {
     activeTaskObject = lists.default.moveTaskFromCompletedToActive(taskid);
     storeUndoInfo(taskid, currentParent);
 
     if (currentParent) {
       restoreTaskBranchAfterUncompletion(activeTaskObject, currentParent);
+    }
+
+    if (appStateUi.searchMode === SEARCH_MODE) {
+      searchTasks();
     }
   }
 

@@ -13,6 +13,7 @@ import {
   HIDDEN,
   VISIBLE,
   OPEN,
+  SEARCH_MODE,
 } from "../../constants/todo-constants.js";
 import { updateEditorState } from "../save-drafted-text-input-to-local-storage.js";
 import { updateTextEditor } from "../../keyboard-view/keyboard-caret-positioning.js";
@@ -54,6 +55,7 @@ export const getRepetitiveElements = (toolbar) => {
     taskItemText,
     taskItemDescription,
     clonedTaskInToolbar,
+    id: taskItem.dataset.id,
   };
 };
 
@@ -113,6 +115,8 @@ const activiateToolbar = (toolbar) => {
   toolbar.dataset[ATTR_STATES.TASK_TOOLBAR] = OPEN.TASK_TOOLBAR;
   // Set full height for edit mode
   toolbar.dataset[ATTR_STATES.TOOLBAR_FULL_HEIGHT] = "";
+
+  delete elements.inputElement.dataset[KEYBOARD_STATES.INPUT_IN_SEARCH_MODE];
 
   updateEditorState("appState", EDIT_MODES.EDIT_TASK);
 
@@ -181,9 +185,8 @@ const moveInputAndHideTaskDescription = (toolbar, task) => {
   } else if (task.description !== null) {
     delete elements.inputElement.dataset[KEYBOARD_STATES.INPUT_CARET];
     const caret = ensureCaret(elements.inputElement);
-
     virtualKeyboard.caretManeger.text = task.description;
-    virtualKeyboard.caretManeger.caretPosition = task.description.length;
+    virtualKeyboard.caretManeger.caretPosition = task.description?.length;
     updateTextEditor(elements.inputElement, caret);
     virtualKeyboard.updateAutoCaps();
   }
@@ -192,7 +195,10 @@ const moveInputAndHideTaskDescription = (toolbar, task) => {
 export const detectClickedElementAndGetTaskObject = (event) => {
   const eventTarget = checkWhatIsClicked(event);
   if (!eventTarget) return;
-  const sectionEl = eventTarget.closest(`[${ATTR.SECTION_ITEM}]`);
+  const sectionEl =
+    appStateUi.searchMode === SEARCH_MODE
+      ? eventTarget.closest(`[${ATTR.SECTION_LIST}]`)
+      : eventTarget.closest(`[${ATTR.SECTION_ITEM}]`);
   let taskObject;
 
   if (sectionEl)

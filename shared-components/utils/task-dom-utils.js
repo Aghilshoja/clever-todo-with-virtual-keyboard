@@ -2,6 +2,7 @@ import {
   ACTIONS,
   ATTR,
   ATTR_STATES,
+  SEARCH_MODE,
   VISIBLE,
 } from "../../constants/todo-constants.js";
 import { elements, lists } from "../../todos-controller/todos-controller.js";
@@ -11,6 +12,7 @@ import {
   renderSubtaskInItsParentToolbar,
 } from "../subtask/add-subtask.js";
 import { getOriginalTaskElements } from "../subtask/toggle-subtask-visibility.js";
+import { appStateUi } from "../todo-states/states.js";
 
 const applyCompletedTaskVisibility = (taskElement) => {
   const shouldCompletedTasksBeVisible =
@@ -21,9 +23,9 @@ const applyCompletedTaskVisibility = (taskElement) => {
   else taskElement.dataset.completedTaskVisiblity = true;
 };
 
-export const createTaskItem = (task) => {
+export const createTaskItem = (task, operationType) => {
   const template = document.createElement("div");
-  template.innerHTML = renderTask(task);
+  template.innerHTML = renderTask(task, operationType);
   const taskItem = template.firstElementChild;
   taskItem.dataset.isCompleted = true;
 
@@ -32,14 +34,14 @@ export const createTaskItem = (task) => {
   return taskItem;
 };
 
-const removeTaskTreeFromDOM = (taskObject) => {
+const removeTaskTreeFromDOM = (taskObject, targetList) => {
   const descendants = lists.default.getAllDescendants(taskObject.id);
   const taskIds = new Set([
     taskObject.id,
     ...descendants.map((task) => task.id),
   ]);
 
-  document.querySelectorAll(`[${ATTR.TASK_ITEM}]`).forEach((element) => {
+  targetList.querySelectorAll(`[${ATTR.TASK_ITEM}]`).forEach((element) => {
     if (taskIds.has(element.dataset.id)) {
       element.remove();
     }
@@ -84,8 +86,8 @@ const applySubtaskIndentation = (taskElement, taskObject) => {
   }
 };
 
-const createCompletedSubtaskElement = (subtask) => {
-  const taskElement = createTaskItem(subtask);
+const createCompletedSubtaskElement = (subtask, operationType) => {
+  const taskElement = createTaskItem(subtask, operationType);
 
   if (subtask.parentTaskId) {
     taskElement.dataset.parentTaskId = subtask.parentTaskId;
@@ -147,9 +149,14 @@ export const getSubtaskInsertionAnchor = (taskObject, targetContainer) => {
   );
 };
 
-const fixDecendantsOrder = (descendants, operationType, detachedElements) => {
+const fixDecendantsOrder = (
+  descendants,
+  operationType,
+  detachedElements,
+  extraOperationType,
+) => {
   const orderedDescendants = [];
-  if (operationType === "duplication") {
+  if (operationType === "duplication" || extraOperationType === "duplication") {
     document.querySelectorAll(`[data-duplicated-id]`).forEach((el) => {
       const task = descendants.find(
         (task) => task.id === el.dataset.duplicatedId,
@@ -161,11 +168,11 @@ const fixDecendantsOrder = (descendants, operationType, detachedElements) => {
     return orderedDescendants;
   }
 
-  // Existing implementation...
-  const detachedDOMElements =
-    operationType === "undo-uncompletion"
-      ? detachedElements
-      : getOriginalTaskElements();
+  let detachedDOMElements = null;
+
+  if (operationType === "undo-uncompletion") {
+    detachedDOMElements = detachedElements;
+  } else detachedDOMElements = getOriginalTaskElements();
 
   detachedDOMElements.forEach((el) => {
     const task = descendants.find((task) => task.id === el.dataset.id);
@@ -177,9 +184,9 @@ const fixDecendantsOrder = (descendants, operationType, detachedElements) => {
   return orderedDescendants;
 };
 
-export const buildActiveTask = (task) => {
+export const buildActiveTask = (task, operationType) => {
   const template = document.createElement("ul");
-  template.innerHTML = renderTask(task);
+  template.innerHTML = renderTask(task, operationType);
   const taskItem = template.firstElementChild;
 
   if ("parentTaskId" in task) {
@@ -192,39 +199,50 @@ export const buildActiveTask = (task) => {
   return taskItem;
 };
 
-export const updateDOM = (taskObject, operationType, detachedElements) => {
+export const updateDOM = (
+  taskObject,
+  operationType,
+  detachedElements,
+  extraOperationType,
+  targetContainer = document,
+  shouldRemoveTaskTree = true,
+) => {
   const descendants = lists.default.getAllDescendants(taskObject.id);
 
   const orderdDecendants = fixDecendantsOrder(
     descendants,
     operationType,
     detachedElements,
+    extraOperationType,
   );
 
   const allTasks = [taskObject, ...orderdDecendants];
 
   const renderedTasks = new Map();
 
-  removeTaskTreeFromDOM(taskObject);
+  if (operationType !== "search" && shouldRemoveTaskTree) {
+    removeTaskTreeFromDOM(taskObject, targetContainer);
+  }
 
   const fragment = document.createDocumentFragment();
 
   allTasks.forEach((subtask) => {
-    let element =
+    const element =
       subtask.isCompleted === true
-        ? createCompletedSubtaskElement(subtask)
-        : buildActiveTask(subtask);
+        ? createCompletedSubtaskElement(subtask, operationType)
+        : buildActiveTask(subtask, operationType);
 
     renderedTasks.set(subtask.id, element);
     fragment.appendChild(element);
   });
 
-  // Rebuild the toolbar relationships.
+  // Rebuild toolbar relationships for this DOM representation.
   allTasks.forEach((task) => {
     const element = renderedTasks.get(task.id);
+
     const parentElement =
       renderedTasks.get(task.parentTaskId) ||
-      document.querySelector(
+      targetContainer.querySelector(
         `[${ATTR.TASK_ITEM}][data-id="${task.parentTaskId}"]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
       );
 
@@ -238,21 +256,100 @@ export const updateDOM = (taskObject, operationType, detachedElements) => {
   return fragment;
 };
 
-export const putSubtaskAtTheEnd = (taskObject, targetContainer) => {
-  const parentId = taskObject.parentTaskId;
+const getSectionListOfSearchMode = (targetContainer) =>
+  elements.searchSectionList.querySelector(
+    `[${ATTR.SECTION_LIST}][data-id="${targetContainer.dataset.id}"]`,
+  );
 
+const updateSearchEmptyState = () => {
+  const allTaskElements = elements.searchDefaultList.querySelectorAll(
+    `[${ATTR.TASK_ITEM}]`,
+  );
+
+  const areAllTasksCompleted = [...allTaskElements].every(
+    (el) => el.dataset.isCompleted === "true",
+  );
+
+  const areCompletedTasksHidden =
+    elements.showCompletedTasksBtn.dataset.isVisible === "false";
+
+  if (areAllTasksCompleted && areCompletedTasksHidden) {
+    elements.defaultEmptyEl.textContent =
+      "Start typing to search tasks. you can toggle completed tasks visibiity from settings";
+    elements.defaultEmptyEl.hidden = false;
+  }
+};
+
+const insertAfterLastSubtask = (taskObject, list, fragment) => {
+  const searchAnchor = getSubtaskInsertionAnchor(taskObject, list);
+
+  if (searchAnchor) {
+    list.insertBefore(fragment, searchAnchor.nextSibling);
+  } else list.appendChild(fragment);
+};
+
+const getSearchTargetContainer = (taskObject, targetContainer) => {
+  if (taskObject.source.type === "section") {
+    return getSectionListOfSearchMode(targetContainer);
+  }
+
+  return elements.searchDefaultList;
+};
+
+export const putSubtaskAtTheEnd = (taskObject, targetContainer) => {
   const OPERATION_TYPE = "completion";
 
-  const fragment = updateDOM(taskObject, OPERATION_TYPE);
+  // Build the original DOM representation.
+  const fragment = updateDOM(
+    taskObject,
+    OPERATION_TYPE,
+    undefined,
+    undefined,
+    targetContainer,
+    true,
+  );
+
+  const parentId = taskObject.parentTaskId;
 
   if (!parentId) {
     targetContainer.appendChild(fragment);
+  } else {
+    const anchor = getSubtaskInsertionAnchor(taskObject, targetContainer);
+
+    if (anchor) {
+      targetContainer.insertBefore(fragment, anchor.nextSibling);
+    } else {
+      targetContainer.appendChild(fragment);
+    }
+  }
+
+  // Build the search representation separately.
+  if (appStateUi.searchMode !== SEARCH_MODE) return;
+
+  const searchTargetContainer = getSearchTargetContainer(
+    taskObject,
+    targetContainer,
+  );
+
+  if (!searchTargetContainer) {
+    updateSearchEmptyState();
     return;
   }
 
-  const anchor = getSubtaskInsertionAnchor(taskObject, targetContainer);
+  const searchFragment = updateDOM(
+    taskObject,
+    OPERATION_TYPE,
+    undefined,
+    undefined,
+    searchTargetContainer,
+    true,
+  );
 
-  if (anchor) {
-    targetContainer.insertBefore(fragment, anchor.nextSibling);
-  } else targetContainer.appendChild(fragment);
+  if (!parentId) {
+    searchTargetContainer.appendChild(searchFragment);
+  } else {
+    insertAfterLastSubtask(taskObject, searchTargetContainer, searchFragment);
+  }
+
+  updateSearchEmptyState();
 };

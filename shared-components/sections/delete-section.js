@@ -5,6 +5,7 @@ import {
   ATTR_STATES,
   DELETION_MODES,
   INACTIVE,
+  SEARCH_MODE,
 } from "../../constants/todo-constants.js";
 import { elements, lists } from "../../todos-controller/todos-controller.js";
 import { handleEmptyTaskStateUi } from "../delete-mode.js";
@@ -33,6 +34,24 @@ const deleteSection = (e) => {
     );
 
     if (sectionEl) sectionEl.remove();
+
+    if (appStateUi.searchMode === SEARCH_MODE) {
+      document
+        .querySelector(
+          `[${ATTR.SECTION_ITEM}][data-id="${appStateUi.sectionId}"`,
+        )
+        ?.remove();
+
+      const sectionEls = elements.searchSectionList.querySelectorAll(
+        `[${ATTR.SECTION_ITEM}][data-id="${appStateUi.sectionId}"`,
+      );
+
+      if (sectionEls.length === 0) {
+        elements.sectionEmptyEl.textContent =
+          "Start typing to search sections.";
+        elements.sectionEmptyEl.hidden = false;
+      }
+    }
 
     elements.warningPopup.dataset[ATTR_STATES.POPUP_STATE] = INACTIVE.POPUP;
     appStateUi.deletionMode = DELETION_MODES.NONE;

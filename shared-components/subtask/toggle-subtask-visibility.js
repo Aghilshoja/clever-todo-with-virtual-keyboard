@@ -2,10 +2,12 @@ import {
   ACTIONS,
   ATTR,
   ATTR_STATES,
-  EDIT_MODES,
   HIDDEN,
+  SEARCH_MODE,
   VISIBLE,
 } from "../../constants/todo-constants.js";
+import { elements } from "../../todos-controller/todos-controller.js";
+import { getList } from "../complete-mode.js";
 import { appStateUi } from "../todo-states/states.js";
 
 const EXPANDED = "expanded";
@@ -13,8 +15,13 @@ const COLLAPSED = "collapsed";
 const EXPANSION_STATE = "subTasksExpanded";
 
 export const getOriginalTaskElements = () => {
+  const list = getList();
+  if (!list) return;
   appStateUi.detachedTasks = [
-    ...document.querySelectorAll(
+    ...list.querySelectorAll(
+      `[${ATTR.TASK_ITEM}]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
+    ),
+    ...elements.sectionListContainer.querySelectorAll(
       `[${ATTR.TASK_ITEM}]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
     ),
   ].map((element) => element.cloneNode(true));
@@ -23,9 +30,22 @@ export const getOriginalTaskElements = () => {
 };
 
 const getLiveDOM = () => {
-  return document.querySelectorAll(
-    `[${ATTR.TASK_ITEM}]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
-  );
+  if (appStateUi.searchMode === SEARCH_MODE) {
+    return [
+      ...elements.searchDefaultList.querySelectorAll(
+        `[${ATTR.TASK_ITEM}]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
+      ),
+      ...elements.searchSectionList.querySelectorAll(
+        `[${ATTR.TASK_ITEM}]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
+      ),
+    ];
+  }
+
+  return [
+    ...document.querySelectorAll(
+      `[${ATTR.TASK_ITEM}]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
+    ),
+  ];
 };
 
 const syncSubtaskVisibility = () => {
@@ -35,6 +55,7 @@ const syncSubtaskVisibility = () => {
   const taskElementsById = new Map(
     taskElements.map((el) => [el.dataset.id, el]),
   );
+
   for (const taskEl of taskElements) {
     const parentTaskId = taskEl.dataset.parentTaskId;
 

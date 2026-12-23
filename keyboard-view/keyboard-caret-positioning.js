@@ -2,10 +2,11 @@ import { ensureCaret } from "./keyboard-input-caret.js";
 import { PLACEHOLDERS, TERMINAL } from "../constants/keyboard-constants.js";
 import { virtualKeyboard } from "../keyboard-controler/keyboard-controler.js";
 import { elements } from "../todos-controller/todos-controller.js";
-import { EDIT_MODES } from "../constants/todo-constants.js";
+import { EDIT_MODES, SEARCH_MODE } from "../constants/todo-constants.js";
 import { updateEditorState } from "../shared-components/save-drafted-text-input-to-local-storage.js";
 import { appStateUi } from "../shared-components/todo-states/states.js";
 import { keyboardUiState } from "./keyboard-states/states.js";
+import { toggleKeyboard } from "./toggle-keyboard.js";
 
 export const updateTextEditor = (input, caret) => {
   const caretState = virtualKeyboard.caretManeger;
@@ -30,7 +31,10 @@ export const positionCaret = (e) => {
     input.textContent === PLACEHOLDERS.EDIT_TASK_DATE ||
     input.textContent === PLACEHOLDERS.SECTION_DESCRIPTION ||
     input.textContent === PLACEHOLDERS.SECTION_NAME ||
-    input.textContent.trim() === "";
+    input.textContent.trim() === "" ||
+    input.textContent === SEARCH_MODE;
+
+  if (keyboardUiState.activePlaceholder === SEARCH_MODE) toggleKeyboard();
 
   if (isTherePlaceholder) return;
   const caret = ensureCaret(input);

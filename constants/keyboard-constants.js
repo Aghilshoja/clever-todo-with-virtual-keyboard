@@ -60,6 +60,7 @@ export const KEYBOARD_STATES = {
   CONTEXT_MENU_IN_TERMINAL: "contextMenuInTerminalState",
   CONTEXT_MENU_NON_TERMINAL: "contextMenuOrdinaryState",
   CONTEXT_MENU: "contextMenuState",
+  INPUT_IN_SEARCH_MODE: "inputInSearchMode",
 };
 
 export const PLACEHOLDERS = {

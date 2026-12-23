@@ -18,7 +18,11 @@ import { getRepetitiveElements } from "./shared-entering-edit-or-description-mod
 import { updateTextEditor } from "../../keyboard-view/keyboard-caret-positioning.js";
 import { appStateUi } from "../todo-states/states.js";
 import { keyboardUiState } from "../../keyboard-view/keyboard-states/states.js";
-import { updateEditedTask } from "./operation-on-dom-on-edit-modes.js";
+import {
+  updateAllRepresentationOfEditedTask,
+  updateEditedTask,
+} from "./operation-on-dom-on-edit-modes.js";
+import { toggleKeyboard } from "../../keyboard-view/toggle-keyboard.js";
 
 const editDescription = (descriptionEl, toolbar) => {
   if (!descriptionEl) return;
@@ -123,6 +127,8 @@ export const editDescriptionAndTask = (event) => {
     editTask(isTaskClicked, isToolbarActive);
     keyboardUiState.activePlaceholder = PLACEHOLDERS.EDIT_TASK;
   }
+
+  toggleKeyboard();
 };
 
 const getElements = (toolbar) => {
@@ -132,9 +138,16 @@ const getElements = (toolbar) => {
     taskItemText,
     clonedTaskInToolbar,
     taskTextEl,
+    id,
   } = getRepetitiveElements(toolbar);
 
-  if (!description || !taskItemDescription || !taskItemText || !taskTextEl)
+  if (
+    !description ||
+    !taskItemDescription ||
+    !taskItemText ||
+    !taskTextEl ||
+    !id
+  )
     return;
 
   const isTextTask = appStateUi.lastClickedElement.lastEl.hasAttribute(
@@ -152,6 +165,7 @@ const getElements = (toolbar) => {
     taskTextEl,
     isDescription,
     isTextTask,
+    id,
   };
 };
 
@@ -173,6 +187,8 @@ const updateTaskDescription = (allElements, text, empty) => {
   appStateUi.taskObjectToEdit.description = empty ?? text;
 
   allElements.taskItemDescription.dataset.truncateText = text;
+
+  updateAllRepresentationOfEditedTask(allElements.id, text, "description");
 
   if (allElements.clonedTaskInToolbar) {
     allElements.clonedTaskInToolbar.nextElementSibling.textContent = text;
@@ -215,6 +231,7 @@ const updateTaskText = (allElements, text) => {
   allElements.taskTextEl.textContent = text;
   allElements.taskItemText.dataset.truncateText = text;
   appStateUi.taskObjectToEdit.text = text;
+  updateAllRepresentationOfEditedTask(allElements.id, text, "taskText");
   if (allElements.clonedTaskInToolbar) {
     allElements.clonedTaskInToolbar.textContent = text;
     allElements.clonedTaskInToolbar.dataset.truncateText = text;

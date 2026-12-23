@@ -1,4 +1,4 @@
-import { lists } from "../todos-controller/todos-controller.js";
+import { elements, lists } from "../todos-controller/todos-controller.js";
 import { countTasks } from "./count-tasks.js";
 import {
   ACTIONS,
@@ -9,9 +9,11 @@ import {
   CLOSED,
   INACTIVE,
   OPEN,
+  SEARCH_MODE,
 } from "../constants/todo-constants.js";
 import { renderTask } from "./render-tasks.js";
 import { updateDOM } from "./utils/task-dom-utils.js";
+import { appStateUi } from "./todo-states/states.js";
 
 const closeOpentoolbars = () => {
   const activeToolbars = document.querySelectorAll(
@@ -58,10 +60,34 @@ const getLastDescendantElement = (targetContainer, taskId) => {
   return descendantElements.at(-1);
 };
 
+const createDuplicatedEl = (taskInfo) => {
+  const template = document.createElement("ul");
+  template.innerHTML = renderTask(taskInfo.duplicatedTask, "search");
+
+  return template.firstElementChild;
+};
+
+const getBothRepresentations = (taskItem) =>
+  document.querySelectorAll(
+    `[${ATTR.TASK_ITEM}][data-id="${taskItem.dataset.id}"]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
+  );
+
+const duplicateAllRepresentationsWhenInSEarchMode = (taskItem, taskInfo) => {
+  const tasksToDuplicated = getBothRepresentations(taskItem);
+
+  tasksToDuplicated.forEach((taskItem) =>
+    taskItem.after(createDuplicatedEl(taskInfo)),
+  );
+};
+
 export const performTheTaskDuplication = (taskItem, taskId) => {
-  const sectionItem = taskItem.closest(`[${ATTR.SECTION_ITEM}]`);
+  const sectionItem =
+    appStateUi.searchMode === SEARCH_MODE
+      ? elements.searchSectionList.querySelector(`[${ATTR.SECTION_LIST}]`)
+      : taskItem.closest(`[${ATTR.SECTION_ITEM}]`);
 
   let taskInfo = null;
+
   if (sectionItem) {
     const sectionId = sectionItem.dataset.id;
     taskInfo = lists.default.duplicateTask(taskId, sectionId);
@@ -86,21 +112,56 @@ export const performTheTaskDuplication = (taskItem, taskId) => {
     taskItem.dataset.id,
   );
 
-  const fragment = updateDOM(taskInfo.duplicatedTask, "duplication");
-
   if (!taskInfo.duplicatedTask.parentTaskId) {
     const descendants = lists.default.getAllDescendants(taskItem.dataset.id);
 
     if (descendants.length === 0) {
-      const template = document.createElement("ul");
-      template.innerHTML = renderTask(taskInfo.duplicatedTask);
-      taskItem.after(template.firstElementChild);
+      if (appStateUi.searchMode === SEARCH_MODE) {
+        duplicateAllRepresentationsWhenInSEarchMode(taskItem, taskInfo);
+      } else taskItem.after(createDuplicatedEl(taskInfo));
     } else {
-      if (lastDescendantEl) lastDescendantEl.after(fragment);
+      if (lastDescendantEl) {
+        if (appStateUi.searchMode === SEARCH_MODE) {
+          const bothLastDescendantEls =
+            getBothRepresentations(lastDescendantEl);
+          bothLastDescendantEls.forEach((taskItem) => {
+            taskItem.after(
+              updateDOM(taskInfo.duplicatedTask, "search", null, "duplication"),
+            );
+          });
+        } else {
+          lastDescendantEl.after(
+            updateDOM(taskInfo.duplicatedTask, "duplication"),
+          );
+        }
+      }
     }
   } else {
-    if (lastDescendantEl) lastDescendantEl.after(fragment);
-    else taskItem.after(fragment);
+    if (lastDescendantEl) {
+      if (appStateUi.searchMode === SEARCH_MODE) {
+        const bothLastDescendantEls = getBothRepresentations(lastDescendantEl);
+        bothLastDescendantEls.forEach((taskItem) => {
+          taskItem.after(
+            updateDOM(taskInfo.duplicatedTask, "search", null, "duplication"),
+          );
+        });
+      } else {
+        lastDescendantEl.after(
+          updateDOM(taskInfo.duplicatedTask, "duplication"),
+        );
+      }
+    } else {
+      if (appStateUi.searchMode === SEARCH_MODE) {
+        const bothRepresentations = getBothRepresentations(taskItem);
+        bothRepresentations.forEach((taskItem) => {
+          taskItem.after(
+            updateDOM(taskInfo.duplicatedTask, "search", null, "duplication"),
+          );
+        });
+      } else {
+        taskItem.after(updateDOM(taskInfo.duplicatedTask, "duplication"));
+      }
+    }
   }
 
   document.querySelectorAll("[data-duplicated-id]").forEach((el) => {

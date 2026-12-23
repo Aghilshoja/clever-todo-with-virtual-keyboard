@@ -1,7 +1,8 @@
-import { ATTR } from "../constants/todo-constants.js";
+import { ATTR, SEARCH_MODE } from "../constants/todo-constants.js";
 import { lists } from "../todos-controller/todos-controller.js";
 import { countTasks } from "./count-tasks.js";
 import { renderTask } from "./render-tasks.js";
+import { searchTasks } from "./search-tasks.js";
 import { appStateUi } from "./todo-states/states.js";
 import {
   hideUndoPopup,
@@ -134,6 +135,10 @@ export const undoUncompletedTask = () => {
       appStateUi.undoOperation.ancestors,
     );
     createUndoneTasks(currentlist, originalTaskObject, previousStateInfo);
+
+    if (appStateUi.searchMode === SEARCH_MODE) {
+      searchTasks();
+    }
   }
 
   hideUndoPopup();

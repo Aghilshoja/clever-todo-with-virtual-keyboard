@@ -4,15 +4,24 @@ import {
   ATTR_STATES,
   CLOSED,
   OPEN,
+  SEARCH_MODE,
 } from "../../constants/todo-constants.js";
+import { elements } from "../../todos-controller/todos-controller.js";
+import { appStateUi } from "../todo-states/states.js";
 
 const toggleSectionListVisibility = (e) => {
   const togglerBtn = e.target.closest(`[${ACTIONS.SECTION_LIST_TOGGLER}]`);
   if (!togglerBtn) return;
 
-  const list = document.querySelector(
-    `[${ATTR.SECTION_LIST}][data-id="${togglerBtn.dataset.id}"]`,
-  );
+  const list =
+    appStateUi.searchMode === SEARCH_MODE
+      ? elements.searchSectionList.querySelector(
+          `[${ATTR.SECTION_LIST}][data-id="${togglerBtn.dataset.id}"]`,
+        )
+      : elements.sectionListContainer.querySelector(
+          `[${ATTR.SECTION_LIST}][data-id="${togglerBtn.dataset.id}"]`,
+        );
+
   if (!list) return;
 
   list.hidden = !list.hidden;
@@ -40,9 +49,14 @@ const toggleSectionMenuVisibility = (e) => {
     const taskId = e.target.closest(`[${ACTIONS.SECTION_ELLIPSIS}]`)?.dataset
       .id;
 
-    const sectionMenu = document.querySelector(
-      `[${ATTR.SECTION_MENU}][data-id="${taskId}"]`,
-    );
+    const sectionMenu =
+      appStateUi.searchMode === SEARCH_MODE
+        ? elements.searchSectionList.querySelector(
+            `[${ATTR.SECTION_MENU}][data-id="${taskId}"]`,
+          )
+        : elements.sectionListContainer.querySelector(
+            `[${ATTR.SECTION_MENU}][data-id="${taskId}"]`,
+          );
 
     if (sectionMenu)
       sectionMenu.dataset[ATTR_STATES.SECTION_MENU] = OPEN.SECTION_MENU;

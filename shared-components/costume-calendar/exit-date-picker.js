@@ -9,6 +9,7 @@ import {
   INACTIVE,
   HIDDEN,
   VISIBLE,
+  SEARCH_MODE,
 } from "../../constants/todo-constants.js";
 import { virtualKeyboard } from "../../keyboard-controler/keyboard-controler.js";
 import { updateTextEditor } from "../../keyboard-view/keyboard-caret-positioning.js";
@@ -22,12 +23,24 @@ import { appStateUi } from "../todo-states/states.js";
 import { keyboardUiState } from "../../keyboard-view/keyboard-states/states.js";
 import { disableSaveDateBtn } from "./show-date-suggestion.js";
 import { loadKeyBoardPosition } from "../../keyboard-view/reposition-keyboard.js";
+import { closeKeyboard } from "../../keyboard-view/closeKeyboardOnBodyClick.js";
 
 const resetModesAndEnsurePlaceholder = () => {
   appStateUi.activeMode = EDIT_MODES.NO_MODES;
   keyboardUiState.activePlaceholder = PLACEHOLDERS.ENTER_TASK;
 
-  elements.circleEl.after(elements.inputElement);
+  if (appStateUi.searchMode === SEARCH_MODE) {
+    elements.exitSearchModebtn.after(elements.inputElement);
+    keyboardUiState.activePlaceholder = SEARCH_MODE;
+    elements.inputElement.textContent = "";
+    elements.inputElement.dataset[KEYBOARD_STATES.INPUT_IN_SEARCH_MODE] = "";
+    ensurePlaceholder(elements.inputElement);
+  } else elements.circleEl.after(elements.inputElement);
+
+  // In search mode the input is the search field, so it must stay blank.
+  // Skip restoring the saved task draft (TEXT_EDITOR) into it
+  if (appStateUi.searchMode === SEARCH_MODE) return;
+
   const savedData = JSON.parse(
     localStorage.getItem(LOCAL_STORAGE_KEYS.TEXT_EDITOR),
   );
@@ -65,9 +78,7 @@ const hideEditTaskDateUI = () => {
 
   appStateUi.activeMode = EDIT_MODES.DATE_MODE;
 
-  elements.unrelatedKeyboardOptions.forEach(
-    (fade) => (fade.dataset[ATTR_STATES.UNRELATED_ELS] = VISIBLE.UNRELATED_ELS),
-  );
+  closeKeyboard();
 };
 
 const exitDateMode = () => {
@@ -79,4 +90,4 @@ const exitEditingDate = () => {
   hideEditTaskDateUI();
 };
 
-export { exitDateMode, exitEditingDate };
+export { exitDateMode, exitEditingDate, resetModesAndEnsurePlaceholder };

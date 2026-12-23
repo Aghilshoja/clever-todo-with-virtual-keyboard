@@ -266,6 +266,9 @@ export class TaskList {
       isCompleted: foundTask.isCompleted,
       description: foundTask.description,
       dueDate: foundTask.dueDate,
+      source: {
+        type: foundTask.source.type,
+      },
     };
 
     const descendants = this.getAllDescendants(taskId);
@@ -807,23 +810,31 @@ export class TaskList {
 
   addTaskToSection(sectionId, text, description) {
     const foundSectionList = this.sections.find(
-      (task) => task.id === sectionId,
+      (section) => section.id === sectionId,
     );
+
+    if (!foundSectionList) {
+      throw new Error(`addTaskToSection: unknown section id ${sectionId}`);
+    }
 
     const task = {
       id: this.generateId(),
-      text: text,
+      text,
       createdAt: Date.now(),
       isCompleted: false,
-      description: description,
+      description: null,
       dueDate: null,
+      source: {
+        type: "section", // discriminator, not this.id
+        sectionId,
+      },
     };
 
-    foundSectionList.tasks.push(task);
+    if (description) task.description = description;
 
+    foundSectionList.tasks.push(task);
     return task;
   }
-
   getSubtaskDepth(subtaskId) {
     let currentId = subtaskId;
     let depth = 1;
@@ -884,7 +895,13 @@ export class TaskList {
       description: null,
       dueDate: null,
       parentTaskId: parentTask.id,
+      source: {
+        type: parentTask.source.type,
+      },
     };
+
+    if (parentTask.source.type === "section")
+      subTask.source.sectionId = parentTask.source.sectionId;
 
     this.subtasks.push(subTask);
 
@@ -900,6 +917,9 @@ export class TaskList {
       description: description ?? null,
       dueDate: date ?? null,
       hasTime: hasTime ?? false,
+      source: {
+        type: this.id,
+      },
     };
     this.taskHistory.addedTasks.push(newTask);
     this.getTasks().push(newTask);

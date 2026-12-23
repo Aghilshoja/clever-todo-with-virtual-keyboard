@@ -7,8 +7,11 @@ import {
   CHECK_STATES,
   CLOSED,
   INACTIVE,
+  SEARCH_MODE,
 } from "../constants/todo-constants.js";
+import { closeKeyboard } from "../keyboard-view/closeKeyboardOnBodyClick.js";
 import { elements } from "../todos-controller/todos-controller.js";
+import { appStateUi } from "./todo-states/states.js";
 
 /*
  * Expands task text width to fill remaining toolbar space.
@@ -44,9 +47,9 @@ const closePreviousOpenToolbar = () => {
   const toolbars = document.querySelectorAll(
     `[${CHECK_STATES.TASK_TOOLBAR}='${OPEN.TASK_TOOLBAR}']`,
   );
-  toolbars.forEach((el) => {
-    el.dataset[ATTR_STATES.TASK_TOOLBAR] = CLOSED.TASK_TOOLBAR;
-    const removeToolbarOverlay = el.previousElementSibling;
+  toolbars.forEach((toolbarEl) => {
+    toolbarEl.dataset[ATTR_STATES.TASK_TOOLBAR] = CLOSED.TASK_TOOLBAR;
+    const removeToolbarOverlay = toolbarEl.previousElementSibling;
     if (removeToolbarOverlay)
       removeToolbarOverlay.dataset[ATTR_STATES.TOOLBAR_OVERLAY] =
         INACTIVE.TOOLBAR_OVERLAY;
@@ -65,9 +68,10 @@ export const revealToolbar = (e) => {
     !e.target.closest(`[${ACTIONS.SUBTASK_TOGGLER}]`)
   ) {
     closePreviousOpenToolbar();
+    const currentTarget = e.currentTarget;
     const taskItem = e.target.closest(`[${ATTR.TASK_ITEM}]`);
     if (!taskItem) return;
-    const mainTaskItem = document.querySelector(
+    const mainTaskItem = currentTarget.querySelector(
       `[${ATTR.TASK_ITEM}][data-id="${taskItem.dataset.id}"]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
     );
 
@@ -82,6 +86,7 @@ export const revealToolbar = (e) => {
     if (!toolbar) throw new Error("toolbar was not found");
     toolbar.dataset[ATTR_STATES.TASK_TOOLBAR] = OPEN.TASK_TOOLBAR;
     adjustActiveTaskTextWidth();
+    if (appStateUi.searchMode === SEARCH_MODE) closeKeyboard();
   }
 };
 

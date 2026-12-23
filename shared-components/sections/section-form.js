@@ -7,8 +7,10 @@ import {
   EDIT_MODES,
   HIDDEN,
   INACTIVE,
+  SEARCH_MODE,
 } from "../../constants/todo-constants.js";
 import { virtualKeyboard } from "../../keyboard-controler/keyboard-controler.js";
+import { closeKeyboard } from "../../keyboard-view/closeKeyboardOnBodyClick.js";
 import { disableSubmitIfInputEmpty } from "../../keyboard-view/keyboard-input-behavior.js";
 import { keyboardUiState } from "../../keyboard-view/keyboard-states/states.js";
 import { toggleKeyboard } from "../../keyboard-view/toggle-keyboard.js";
@@ -49,6 +51,8 @@ const cancelAddingSection = () => {
   disableSubmitIfInputEmpty();
   restoreDraftedTask();
   resetSectionFormFields();
+  appStateUi.addSectionMode = null;
+  closeKeyboard();
 };
 
 const finalizeSectionCreation = () => {
@@ -91,39 +95,80 @@ const addSection = () => {
   finalizeSectionCreation();
 };
 
+const buildSectionDescriptionTemplate = () => {
+  const { id, description } = appStateUi.sectionObject;
+
+  const button = document.createElement("button");
+
+  button.className = "section-item__description button-reset fs word-wrap";
+  button.dataset.id = id;
+  button.dataset.action = "edit-section-description";
+  button.dataset.truncateText = description;
+  button.textContent = description;
+
+  return button;
+};
+
+const updateSectionElements = (sectionNameEls, sectionDescriptionEls) => {
+  const { sectionName, description } = appStateUi.sectionObject;
+
+  sectionNameEls.forEach((sectionNameEl) => {
+    sectionNameEl.textContent = sectionName;
+    sectionNameEl.dataset.truncateText = sectionName;
+  });
+
+  sectionDescriptionEls.forEach((el) => {
+    el.textContent = description;
+    el.dataset.truncateText = description;
+  });
+
+  if (!sectionDescriptionEls.length && description) {
+    sectionNameEls.forEach((el) => {
+      el.after(buildSectionDescriptionTemplate());
+    });
+  }
+};
+
+const editSectionInSearch = () => {
+  commitSectionFieldText();
+  finalizeSectionCreation();
+
+  const { id } = appStateUi.sectionObject;
+
+  const sectionNameEls = document.querySelectorAll(
+    `[${ACTIONS.EDIT_SECTION_NAME}][data-id="${id}"]`,
+  );
+
+  const sectionDescriptionEls = document.querySelectorAll(
+    `[${ACTIONS.EDIT_SECTION_DESCRIPTION}][data-id="${id}"]`,
+  );
+
+  updateSectionElements(sectionNameEls, sectionDescriptionEls);
+
+  elements.exitSearchModebtn.after(elements.inputElement);
+
+  elements.unrelatedKeyboardOptions.forEach(
+    (fade) => (fade.dataset[ATTR_STATES.UNRELATED_ELS] = HIDDEN.UNRELATED_ELS),
+  );
+};
+
 const editSection = () => {
   commitSectionFieldText();
   finalizeSectionCreation();
-  const sectionNameEl = document.querySelector(
-    `[${ACTIONS.EDIT_SECTION_NAME}][data-id="${appStateUi.sectionObject.id}"]`,
-  );
 
-  if (sectionNameEl) {
-    sectionNameEl.textContent = appStateUi.sectionObject.sectionName;
-    sectionNameEl.dataset.truncateText = appStateUi.sectionObject.sectionName;
-  }
+  const { id } = appStateUi.sectionObject;
+  const sectionNameEl = document.querySelector(
+    `[${ACTIONS.EDIT_SECTION_NAME}][data-id="${id}"]`,
+  );
 
   const sectionDescriptionEl = document.querySelector(
-    `[${ACTIONS.EDIT_SECTION_DESCRIPTION}][data-id="${appStateUi.sectionObject.id}"]`,
+    `[${ACTIONS.EDIT_SECTION_DESCRIPTION}][data-id="${id}"]`,
   );
 
-  if (sectionDescriptionEl) {
-    sectionDescriptionEl.textContent = appStateUi.sectionObject.description;
-    sectionDescriptionEl.dataset.truncateText =
-      appStateUi.sectionObject.description;
-  } else if (appStateUi.sectionObject.description) {
-    const desEl = `<button
-                  class="section-item__description button-reset fs word-wrap"
-                  data-id="${appStateUi.sectionObject.id}"
-                  data-action="edit-section-description"
-                  data-truncate-text="${appStateUi.sectionObject.description}"
-                >${appStateUi.sectionObject.description}</button>`;
-
-    const template = document.createElement("div");
-    template.innerHTML = desEl;
-
-    sectionNameEl.after(template.firstElementChild);
-  }
+  updateSectionElements(
+    sectionNameEl ? [sectionNameEl] : [],
+    sectionDescriptionEl ? [sectionDescriptionEl] : [],
+  );
 };
 
 const saveSection = () => {
@@ -135,11 +180,14 @@ const saveSection = () => {
     appStateUi.addSectionMode = null;
     appStateUi.sectionObject = null;
   } else if (isEditSection) {
-    editSection();
+    appStateUi.searchMode === SEARCH_MODE
+      ? editSectionInSearch()
+      : editSection();
     appStateUi.activeMode = EDIT_MODES.NO_MODES;
     appStateUi.sectionObject = null;
   }
   elements.inputElement.classList.add("max-height");
+  closeKeyboard();
 };
 
 const enterSectioFormUi = () => {

@@ -103,6 +103,7 @@ import {
   resetTerminalPosition,
   resetTerminalSize,
 } from "../../app-settings/reset-settings-to-default.js";
+import { exitSearchMode, showSearchTasksUi } from "../search-tasks.js";
 
 export const registerTodoListeners = () => {
   elements.warningPopup.addEventListener("click", deleteTask);
@@ -153,14 +154,12 @@ export const registerTodoListeners = () => {
   elements.saveSectionBtn.addEventListener("click", saveSection);
   document.addEventListener("click", toggleSectionMenuVisibility);
   elements.sectionListContainer.addEventListener("click", revealKeyboard);
-  elements.sectionListContainer.addEventListener(
-    "click",
-    toggleSectionListVisibility,
-  );
+  elements.searchSectionList.addEventListener("click", revealKeyboard);
+  document.addEventListener("click", toggleSectionListVisibility);
 
-  elements.sectionListContainer.addEventListener("click", warnSectionDeletion);
-  elements.sectionListContainer.addEventListener("click", editSection);
-  elements.sectionListContainer.addEventListener("click", duplicateSection);
+  document.addEventListener("click", warnSectionDeletion);
+  document.addEventListener("click", editSection);
+  document.addEventListener("click", duplicateSection);
   elements.terminalVisibilityToggler.addEventListener(
     "click",
     toggleTerminalActivation,
@@ -178,6 +177,10 @@ export const registerTodoListeners = () => {
   );
 
   elements.resetTerminalSizeEl.addEventListener("click", resetTerminalSize);
+
+  elements.searchTaskbtn.addEventListener("click", showSearchTasksUi);
+
+  elements.exitSearchModebtn.addEventListener("click", exitSearchMode);
 };
 
 export const addTaskListeners = (list) => {

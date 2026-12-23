@@ -6,6 +6,7 @@ import {
   DUE_DATE_STATES,
   HIDDEN,
 } from "../constants/todo-constants.js";
+import { elements, lists } from "../todos-controller/todos-controller.js";
 import { daysOfWeek, months } from "./costume-calendar/create-calendar.js";
 import { format24HourTime } from "./costume-calendar/prepare-date-editor.js";
 
@@ -198,17 +199,59 @@ const clearListContainer = (task) => {
   return listContainer;
 };
 
-export const renderTask = (task) => {
+export const highlightSearchMatches = (text, query) => {
+  const normalizedText = text.toLowerCase();
+  const normalizedQuery = query.toLowerCase().trim();
+
+  if (!normalizedQuery) return text;
+
+  let result = "";
+  let cursor = 0;
+
+  let matchIndex = normalizedText.indexOf(normalizedQuery, cursor);
+
+  while (matchIndex !== -1) {
+    const matchEndIndex = matchIndex + normalizedQuery.length;
+
+    result += text.slice(cursor, matchIndex);
+
+    result += `<mark>${text.slice(matchIndex, matchEndIndex)}</mark>`;
+
+    cursor = matchEndIndex;
+
+    matchIndex = normalizedText.indexOf(normalizedQuery, cursor);
+  }
+
+  result += text.slice(cursor);
+
+  return result;
+};
+
+export const renderTask = (task, operationType) => {
+  const displayedTaskText =
+    operationType === "search"
+      ? highlightSearchMatches(task.text, elements.inputElement.textContent)
+      : task.text;
+
+  const taskDescription = task.description ? task.description : "";
+
+  const displayTaskDescription =
+    operationType === "search"
+      ? highlightSearchMatches(
+          taskDescription,
+          elements.inputElement.textContent,
+        )
+      : taskDescription;
+
   const list = `
-  <li class="task" draggable="true" data-id="${task.id}" ${ATTR.TASK_ITEM}  data-is-completed=
-  "${task.isCompleted}">
+  <li class="task" draggable="true" data-id="${task.id}" ${ATTR.TASK_ITEM}  data-is-completed="${task.isCompleted}">
   <ul class="task__container">
   <li class="task__item flex-space-between">
   <div class="group-input-and-text flex" ${ATTR.SUBTASK_INDENT}>
   <input type="checkbox" data-id="${task.id}" class="${task.isCompleted ? `task__completed-main-task-checkbox check-layout` : `task__main-task-checkbox check-layout`}" ${task.isCompleted ? `${ACTIONS.UNCOMPLETE_TASK}` : `${ACTIONS.COMPLETE_TASK}`}  ${task.isCompleted ? "checked" : ""}>
     <div class="task__wrap-task-and-description">
-    <p class="task__text word-wrap" ${ATTR.MAIN_TASK_TEXT} data-truncate-text="${task.text}">${task.text}</p>
-    <p class="task__description color word-wrap" ${ATTR.MAIN_TASK_DESCRIPTION} data-truncate-text="${task.description ? task.description : ""}">${task.description ? task.description : ""}</p>
+    <p class="task__text word-wrap" ${ATTR.MAIN_TASK_TEXT} data-truncate-text="${task.text}">${displayedTaskText}</p>
+    <p class="task__description color word-wrap" ${ATTR.MAIN_TASK_DESCRIPTION} data-truncate-text="${task.description ? task.description : ""}">${displayTaskDescription}</p>
     <p class="task__visible-due-date" data-id="${task.id}" ${ATTR.VISIBLE_DUE_DATE} ${getDueDateStateAttribute(task)}>${formatTaskDueDate(task)}</p>
     </div>
     </div>
@@ -216,7 +259,6 @@ export const renderTask = (task) => {
     <button class="task__important button-reset cursor" title="mark your tasks as important" aria-label="mark your active task as important" data-id="${task.id}" ${ACTIONS.IMPORTANT_TASK}><i class="fa-regular fa-star"></i></button>
     <button class="task__subtasks_toggler button-reset cursor" aria-label="hide or show subtasks" data-id="${task.id}" title="show or hide subtasks" ${ACTIONS.SUBTASK_TOGGLER} ${CHECK_STATES.MAIN_SUBTASK_TOGGLER}="${HIDDEN.SUBTASK_TOGGLER}"><i class="fas fa-chevron-down" aria-hidden="true"></i></button>
     </div>
-    </li>
     </li>
     <li class="task__toolbar bg">${createToolbar(task)}
     </li>

@@ -13,7 +13,7 @@ import {
 } from "../constants/keyboard-constants.js";
 import { virtualKeyboard } from "../keyboard-controler/keyboard-controler.js";
 import { elements } from "../todos-controller/todos-controller.js";
-import { EDIT_MODES } from "../constants/todo-constants.js";
+import { EDIT_MODES, SEARCH_MODE } from "../constants/todo-constants.js";
 import { updateTextEditor } from "../keyboard-view/keyboard-caret-positioning.js";
 import { handleTaskCharacterLimit } from "./handle-task-character-limit.js";
 import { appStateUi } from "./todo-states/states.js";
@@ -38,9 +38,16 @@ export const saveInputText = () => {
   const isTerminalActive =
     keyboardUiState.activePlaceholder === TERMINAL.TERMINAL_MODE;
 
-  const isDefaultPlaceholder = PLACEHOLDERS.EDIT_TASK;
+  const isDefaultPlaceholder =
+    keyboardUiState.activePlaceholder === PLACEHOLDERS.ENTER_TASK;
 
-  if ((isNoEditMode && isDefaultPlaceholder) || isTerminalActive) {
+  const isSearchMode = appStateUi.searchMode === SEARCH_MODE;
+
+  const shouldSaveDraft =
+    (isNoEditMode && isDefaultPlaceholder) ||
+    (isTerminalActive && !isSearchMode);
+
+  if (shouldSaveDraft) {
     caretState.caretPosition = virtualKeyboard.caretManeger.caretPosition;
     caretState.draftedNewTask = virtualKeyboard.caretManeger.text;
   }

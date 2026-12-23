@@ -15,8 +15,9 @@ import { updateTextEditor } from "./keyboard-caret-positioning.js";
 import { limitTimeInput } from "../shared-components/costume-clock/validate-time-input.js";
 import { appStateUi } from "../shared-components/todo-states/states.js";
 import { keyboardUiState } from "./keyboard-states/states.js";
-import { MICROPHONE_MODE } from "../constants/todo-constants.js";
+import { MICROPHONE_MODE, SEARCH_MODE } from "../constants/todo-constants.js";
 import { disableOrEnableSectionSaveBtn } from "../shared-components/sections/section-helpers.js";
+import { searchTasks } from "../shared-components/search-tasks.js";
 
 export const pressBackspace = (e) => {
   if (e.target.closest(`[${KEYBOARD_ACTIONS.BACKSPACE}]`)) {
@@ -88,6 +89,11 @@ const addCaretToInput = (input) => {
 
 export const ensurePlaceholder = (input) => {
   const isInputEmpty = input.textContent === "";
+
+  if (keyboardUiState.activePlaceholder === SEARCH_MODE && isInputEmpty) {
+    addCaretToInput(input);
+    input.textContent = input.dataset.searchModePlaceholder;
+  }
 
   if (
     keyboardUiState.activePlaceholder === TERMINAL.TERMINAL_MODE &&
@@ -182,6 +188,7 @@ const deleteLastCharacterOfInput = () => {
   virtualKeyboard.updateAutoCaps();
   showDateSuggestion();
   disableOrEnableSectionSaveBtn();
+  searchTasks();
 };
 
 export const scrollInputToBottom = () => {
@@ -234,4 +241,5 @@ export const typeIntoInput = (char) => {
   saveInputText();
   virtualKeyboard.updateAutoCaps();
   disableOrEnableSectionSaveBtn();
+  searchTasks();
 };

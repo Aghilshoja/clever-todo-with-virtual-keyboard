@@ -8,12 +8,7 @@ import {
   updateCounterAfterCompletingOrUncompletingATask,
   updateLabelsOfOperationalButtonsForSelectedTasks,
 } from "./select-tasks.js";
-import {
-  ACTIONS,
-  ATTR,
-  EDIT_MODES,
-  UNDO_STATES,
-} from "../constants/todo-constants.js";
+import { ACTIONS, ATTR, UNDO_STATES } from "../constants/todo-constants.js";
 import { appStateUi } from "./todo-states/states.js";
 import { putSubtaskAtTheEnd } from "./utils/task-dom-utils.js";
 import {

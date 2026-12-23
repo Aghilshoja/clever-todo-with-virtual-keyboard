@@ -9,6 +9,7 @@ import {
 export const appStateUi = {
   taskId: null,
   activeMode: EDIT_MODES.NO_MODES,
+  searchMode: null,
   taskObjectToEdit: null,
   taskObjectInfo: {
     description: null,
@@ -73,4 +74,5 @@ export const appStateUi = {
     barWidth: 0,
     barHeight: 0,
   },
+  clonedList: null,
 };

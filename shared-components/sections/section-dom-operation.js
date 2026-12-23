@@ -1,10 +1,25 @@
 import { ATTR } from "../../constants/todo-constants.js";
+import { elements } from "../../todos-controller/todos-controller.js";
+import { highlightSearchMatches } from "../render-tasks.js";
 import { appStateUi } from "../todo-states/states.js";
 
-const createSection = () => {
+const createSection = (operationType) => {
   const sectionName = appStateUi.sectionObject.sectionName ?? "";
   const sectionId = appStateUi.sectionObject.id;
   const sectionDescription = appStateUi.sectionObject.description ?? "";
+
+  const displayedSectionName =
+    operationType === "search"
+      ? highlightSearchMatches(sectionName, elements.inputElement.textContent)
+      : sectionName;
+
+  const displaySectionDescription =
+    operationType === "search"
+      ? highlightSearchMatches(
+          sectionDescription,
+          elements.inputElement.textContent,
+        )
+      : sectionDescription;
 
   const section = `
     <section class="section-item" data-id="${sectionId}" ${ATTR.SECTION_ITEM}>
@@ -15,15 +30,15 @@ const createSection = () => {
             data-id="${sectionId}"
             data-action="edit-section-name"
             data-truncate-text="${sectionName}"
-          >${sectionName}</button>
+          >${displayedSectionName}</button>
           ${
-            sectionDescription
+            displaySectionDescription
               ? `<button
                   class="section-item__description button-reset fs word-wrap"
                   data-id="${sectionId}"
                   data-action="edit-section-description"
                   data-truncate-text="${sectionDescription}"
-                >${sectionDescription}</button>`
+                >${displaySectionDescription}</button>`
               : ""
           }
         </header>

@@ -10,7 +10,7 @@ import {
   DELETION_MODES,
   HIDDEN,
   INACTIVE,
-  TERMINAL_MODE,
+  SEARCH_MODE,
 } from "../constants/todo-constants.js";
 import { appStateUi } from "./todo-states/states.js";
 
@@ -42,9 +42,54 @@ export const handleEmptyTaskStateUi = () => {
   }
 };
 
+const showAnMsgWhenThereIsNoTask = () => {
+  const taskElements = elements.searchDefaultList.querySelectorAll(
+    `[${ATTR.TASK_ITEM}]`,
+  );
+
+  if (taskElements.length === 0) {
+    elements.defaultEmptyEl.textContent = "Start typing to search tasks.";
+    elements.defaultEmptyEl.hidden = false;
+  }
+};
+
+const removeAllRepresentations = (removedTaskEls, taskToRemove) => {
+  for (const removedTaskEl of removedTaskEls) {
+    const descendants = lists.default.getAllDescendants(
+      taskToRemove?.parentTaskId,
+    );
+    if (descendants.length === 0) {
+      const subTaskTogglerBtn = removedTaskEl.querySelector(
+        `[${ACTIONS.SUBTASK_TOGGLER}]`,
+      );
+      if (subTaskTogglerBtn)
+        subTaskTogglerBtn.dataset[ATTR_STATES.MAIN_SUBTASK_TOGGLER] =
+          HIDDEN.SUBTASK_TOGGLER;
+
+      const toolbarsubTaskTogglerEl = removedTaskEl.querySelector(
+        `[${ACTIONS.TOOLBAR_SUBTASKS_TOGGLER}]`,
+      );
+
+      if (toolbarsubTaskTogglerEl)
+        toolbarsubTaskTogglerEl.dataset[ATTR_STATES.TOOLBAR_SUBTASK_TOGGLER] =
+          HIDDEN.SUBTASK_TOGGLER;
+    }
+  }
+};
+
 export const removeTogglerBtn = (taskToRemove) => {
   if (taskToRemove && taskToRemove.parentTaskId) {
-    const parentOfRemovedTask = document.querySelector(
+    let parentOfRemovedTask = null;
+
+    if (appStateUi.searchMode === SEARCH_MODE) {
+      parentOfRemovedTask = document.querySelectorAll(
+        `[${ATTR.TASK_ITEM}][data-id="${taskToRemove?.parentTaskId}"]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
+      );
+
+      return removeAllRepresentations(parentOfRemovedTask, taskToRemove);
+    }
+
+    parentOfRemovedTask = document.querySelector(
       `[${ATTR.TASK_ITEM}][data-id="${taskToRemove?.parentTaskId}"]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
     );
 
@@ -109,6 +154,7 @@ export const performDeletion = (taskId) => {
   taskItems.forEach((taskEl) => taskEl.remove());
 
   removeTogglerBtn(taskToRemove);
+  showAnMsgWhenThereIsNoTask();
 
   handleEmptyTaskStateUi();
   countTasks();

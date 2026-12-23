@@ -79,14 +79,6 @@ const storeUndoInfo = (taskId, currentlist) => {
 };
 
 const updateMultipleTasksCompletionUndoMessage = (operationType, count) => {
-  console.log(
-    "op:",
-    operationType === "several-uncompletion",
-    "op itself :",
-    operationType,
-    "count:",
-    count,
-  );
   if (operationType === "several-uncompletion") {
     elements.completionStatusLabel.textContent = `${count} uncompleted`;
   } else elements.completionStatusLabel.textContent = `${count} completed`;

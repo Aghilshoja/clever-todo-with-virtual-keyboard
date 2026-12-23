@@ -5,19 +5,26 @@ import {
   CHECK_STATES,
   DUE_DATE_STATES,
   OPEN,
+  SEARCH_MODE,
 } from "../../constants/todo-constants.js";
 import { daysOfWeek, months } from "./create-calendar.js";
 import { format24HourTime } from "./prepare-date-editor.js";
 import { appStateUi } from "../todo-states/states.js";
+import { elements } from "../../todos-controller/todos-controller.js";
 
 const getTaskItem = () => {
   const taskId = appStateUi.activeTaskId;
   if (taskId) {
+    const taskItem = document.querySelector(
+      `[${ATTR.TASK_ITEM}][data-id="${taskId}"]`,
+    );
+
+    const sectionItem = taskItem?.closest(`[${ATTR.SECTION_ITEM}]`);
+
     return {
-      taskItem: document.querySelector(
-        `[${ATTR.TASK_ITEM}][data-id="${taskId}"]`,
-      ),
+      taskItem,
       taskId,
+      sectionId: sectionItem?.dataset.id,
     };
   }
 
@@ -31,10 +38,13 @@ const getTaskItem = () => {
 
   if (!taskItem) return null;
 
+  const sectionId = taskItem.closest(`[${ATTR.SECTION_ITEM}]`)?.dataset.id;
+
   return {
     taskItem,
     toolbar,
     taskId: taskItem.dataset.id,
+    sectionId,
   };
 };
 
@@ -56,10 +66,27 @@ const checkOverdueDate = (dueDateEls) => {
   }
 };
 
-const updateDueDate = (taskItem) => {
+const updateToolbarOfSearchBar = (list, taskItem, taskDueDate) => {
+  const subTaskCloneInToolbar = list.querySelector(
+    `[${ATTR.TASK_ITEM}][data-id="${taskItem.dataset.id}"]`,
+  );
+
+  const visibleDueDate = subTaskCloneInToolbar
+    ? subTaskCloneInToolbar.querySelector(`[${ATTR.VISIBLE_DUE_DATE}]`)
+    : null;
+
+  if (visibleDueDate) {
+    visibleDueDate.innerHTML = `<i class="fa fa-calendar" aria-hidden="true"></i>  ${taskDueDate}`;
+    checkOverdueDate([visibleDueDate]);
+  }
+};
+
+const updateDueDate = (taskItem, taskObject) => {
   if (!appStateUi.draftedDate) return;
+
   const dueDateEls = taskItem.querySelectorAll(
-    `[${ACTIONS.TASK_DATE}], [${ATTR.VISIBLE_DUE_DATE}]`,
+    `[${ACTIONS.TASK_DATE}]:not([${ATTR.SUBTASKS_CONTAINER}] *),
+     [${ATTR.VISIBLE_DUE_DATE}]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
   );
 
   const subTaskCloneInToolbar = document.querySelector(
@@ -84,6 +111,21 @@ const updateDueDate = (taskItem) => {
 
   if (visibleDueDate)
     visibleDueDate.innerHTML = `<i class="fa fa-calendar" aria-hidden="true"></i>  ${taskDueDate}`;
+
+  if (appStateUi.searchMode === SEARCH_MODE) {
+    if (taskObject.source.type === "section") {
+      updateToolbarOfSearchBar(
+        elements.searchSectionList,
+        taskItem,
+        taskDueDate,
+      );
+    } else
+      updateToolbarOfSearchBar(
+        elements.searchDefaultList,
+        taskItem,
+        taskDueDate,
+      );
+  }
 };
 
 export { updateDueDate, getTaskItem };

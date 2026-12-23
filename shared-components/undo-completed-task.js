@@ -8,11 +8,12 @@ import {
   ATTR_STATES,
   ACTIVE,
   INACTIVE,
+  SEARCH_MODE,
 } from "../constants/todo-constants.js";
 import { appStateUi } from "./todo-states/states.js";
 import { getList } from "./complete-mode.js";
 import { renderTask } from "./render-tasks.js";
-import { buildActiveTask, updateDOM } from "./utils/task-dom-utils.js";
+import { updateDOM } from "./utils/task-dom-utils.js";
 
 export const removeTaskEmptyState = () => {
   const tasksContainer = getList();
@@ -70,10 +71,31 @@ export const hideUndoPopup = () => {
   undoCompletionPopup.dataset[ATTR_STATES.UNDO_CON] = INACTIVE.UNDO_CON;
 };
 
-const createMainTask = (taskObject, currentList, previousStateInfo) => {
+const restoreTaskToSearchResults = (taskId, taskObject, fragment, anchor) => {
+  if (appStateUi.searchMode !== SEARCH_MODE) return;
+
+  const taskParent =
+    taskObject.source.type === "section"
+      ? elements.searchSectionList.querySelector(
+          `[${ATTR.SECTION_LIST}][data-id="${taskObject.source.sectionId}"]`,
+        )
+      : elements.searchDefaultList;
+
+  const taskEl = taskParent.querySelector(`
+    [${ATTR.TASK_ITEM}][data-id="${taskId}"]:not([${ATTR.SUBTASKS_CONTAINER}] *)`);
+
+  if (!taskEl) {
+    if (anchor === "previous") return taskParent.prepend(fragment);
+    else return taskParent.prepend(fragment);
+  }
+
+  if (anchor === "previous") taskEl.after(fragment);
+  else taskEl.before(fragment);
+};
+
+const restoreMainTaskToDOM = (taskObject, currentList, previousStateInfo) => {
   const OPERATION_TYPE = "undo-completion";
-  const taskElement = buildActiveTask(taskObject);
-  const fragment = updateDOM(taskObject, taskElement, OPERATION_TYPE);
+  const fragment = updateDOM(taskObject, OPERATION_TYPE);
   if (!fragment) return;
 
   const taskId = previousStateInfo.previousElId || previousStateInfo.nextElId;
@@ -83,12 +105,26 @@ const createMainTask = (taskObject, currentList, previousStateInfo) => {
   );
 
   if (!taskEl) {
-    currentList.prepend(fragment);
+    currentList.prepend(fragment.cloneNode(true));
+    if (appStateUi.searchMode === SEARCH_MODE) {
+      if (taskObject.source.type === "section") {
+        const sectionList = elements.searchSectionList.querySelector(
+          `[${ATTR.SECTION_LIST}][data-id="${taskObject.source.sectionId}"]`,
+        );
+
+        if (sectionList) sectionList.prepend(fragment);
+      } else elements.searchDefaultList.prepend(fragment);
+    }
     return;
   }
 
-  if (previousStateInfo.previousElId) taskEl.after(fragment);
-  else if (previousStateInfo.nextElId) taskEl.before(fragment);
+  if (previousStateInfo.previousElId) {
+    taskEl.after(fragment.cloneNode(true));
+    restoreTaskToSearchResults(taskId, taskObject, fragment, "previous");
+  } else if (previousStateInfo.nextElId) {
+    taskEl.before(fragment.cloneNode(true));
+    restoreTaskToSearchResults(taskId, taskObject, fragment);
+  }
 };
 
 const buildToolbarActiveTask = (task) => {
@@ -97,6 +133,42 @@ const buildToolbarActiveTask = (task) => {
   const taskItem = template.firstElementChild;
 
   return taskItem;
+};
+
+const updateToolbarSubtasksOrder = (
+  toolbarContainer,
+  previousStateInfo,
+  originalTaskObject,
+) => {
+  toolbarContainer
+    .querySelector(`[${ATTR.TASK_ITEM}][data-id="${originalTaskObject.id}"]`)
+    ?.remove();
+
+  const fragment = buildToolbarActiveTask(originalTaskObject);
+
+  const taskId = previousStateInfo.previousElId || previousStateInfo.nextElId;
+
+  const toolbarTaskEl = toolbarContainer.querySelector(
+    `[${ATTR.TASK_ITEM}][data-id="${taskId}"]`,
+  );
+
+  if (!toolbarTaskEl) {
+    toolbarContainer.prepend(fragment);
+    return;
+  }
+
+  if (previousStateInfo.previousElId) toolbarTaskEl.after(fragment);
+  else if (previousStateInfo.nextElId) toolbarTaskEl.before(fragment);
+};
+
+const getSearchModeToolbar = (originalTaskObject) => {
+  if (originalTaskObject.source.type === "section") {
+    return elements.searchSectionList.querySelector(
+      `[${ATTR.SECTION_LIST}][data-id="${originalTaskObject.source.sectionId}"]`,
+    );
+  }
+
+  return elements.searchDefaultList;
 };
 
 export const undoCompletedTask = () => {
@@ -115,32 +187,33 @@ export const undoCompletedTask = () => {
 
   if (currentlist) {
     const previousStateInfo = appStateUi.undoOperation.taskIDs;
-    createMainTask(originalTaskObject, currentlist, previousStateInfo);
+    restoreMainTaskToDOM(originalTaskObject, currentlist, previousStateInfo);
 
     if (toolbarSubtaskContainer) {
-      const toolbarContainer = toolbarSubtaskContainer;
-      toolbarContainer
-        .querySelector(
-          `[${ATTR.TASK_ITEM}][data-id="${originalTaskObject.id}"]`,
-        )
-        ?.remove();
-
-      const fragment = buildToolbarActiveTask(originalTaskObject);
-
-      const taskId =
-        previousStateInfo.previousElId || previousStateInfo.nextElId;
-
-      const toolbarTaskEl = toolbarContainer.querySelector(
-        `[${ATTR.TASK_ITEM}][data-id="${taskId}"]`,
+      const containerOfSubtasksInToolbar = toolbarSubtaskContainer;
+      updateToolbarSubtasksOrder(
+        containerOfSubtasksInToolbar,
+        previousStateInfo,
+        originalTaskObject,
       );
 
-      if (!toolbarTaskEl) {
-        toolbarContainer.prepend(fragment);
-        return;
-      }
+      if (appStateUi.searchMode === SEARCH_MODE) {
+        const searchModeToolbar = getSearchModeToolbar(originalTaskObject);
 
-      if (previousStateInfo.previousElId) toolbarTaskEl.after(fragment);
-      else if (previousStateInfo.nextElId) toolbarTaskEl.before(fragment);
+        if (searchModeToolbar) {
+          const subtaskContainer = searchModeToolbar.querySelector(
+            `[${ATTR.SUBTASKS_CONTAINER}][data-id="${originalTaskObject.parentTaskId}"]`,
+          );
+
+          if (subtaskContainer) {
+            updateToolbarSubtasksOrder(
+              subtaskContainer,
+              previousStateInfo,
+              originalTaskObject,
+            );
+          }
+        }
+      }
     }
   }
 

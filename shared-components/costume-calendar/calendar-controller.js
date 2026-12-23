@@ -3,6 +3,7 @@ import {
   ACTIVE,
   ATTR_STATES,
   EDIT_MODES,
+  SEARCH_MODE,
 } from "../../constants/todo-constants.js";
 import { elements } from "../../todos-controller/todos-controller.js";
 import { updateCalendar } from "./create-calendar.js";
@@ -12,12 +13,15 @@ import { initializeDateEditor, showDateEditor } from "./prepare-date-editor.js";
 import { quickDateVisibility } from "./quick-date-options.js";
 import { exitTaskSelection } from "../select-tasks.js";
 import { appStateUi } from "../todo-states/states.js";
+import { KEYBOARD_STATES } from "../../constants/keyboard-constants.js";
 
 const activateCalendar = () => {
   elements.dateContainer.dataset[ATTR_STATES.DATE_CONTAINER] =
     ACTIVE.DATE_CONTAINER;
 
   quickDateLabels.updateLabels();
+  if (appStateUi.searchMode === SEARCH_MODE)
+    delete elements.inputElement.dataset[KEYBOARD_STATES.INPUT_IN_SEARCH_MODE];
 };
 
 const openTaskCalendar = () => {

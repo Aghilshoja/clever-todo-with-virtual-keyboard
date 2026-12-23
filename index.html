@@ -66,6 +66,14 @@
           <h2 class="main-page__heading">Tasks</h2>
           <div class="main-page__options">
             <button
+              class="main-page__search-tasks button-reset fs cursor"
+              title="search for your tasks"
+              aria-label="search for your tasks"
+              data-action="search-tasks"
+            >
+              <i class="fas fa-magnifying-glass"></i>
+            </button>
+            <button
               class="main-page__trigger-options cursor"
               data-action="toggle-dropdown-list"
             >
@@ -522,7 +530,7 @@
               data-section-name="Section name"
               data-section-description="Description"
               data-keyboard-input
-              contenteditable="true"
+              data-search-mode-placeholder="search tasks"
             ></div>
 
             <button
@@ -1199,6 +1207,70 @@
               Reset
             </button>
           </div>
+        </div>
+      </section>
+
+      <section
+        class="search-mode"
+        data-search-mode
+        data-search-mode-state="closed"
+        aria-labelledby="search-mode-title"
+      >
+        <h3 class="search-mode__title" id="search-mode-title">Search tasks</h3>
+
+        <div
+          class="search-mode__bar"
+          data-search-bar
+          data-search-bar-state="inactive"
+        >
+          <button
+            class="search-mode__exit fs button-reset cursor"
+            type="button"
+            title="Exit search mode"
+            aria-label="Exit search mode"
+            data-action="exit-search-mode"
+          >
+            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+          </button>
+          <!-- elements.inputElement is moved here by showSearchTasksUi() -->
+        </div>
+
+        <div class="search-mode__results">
+          <section
+            class="search-mode__group search-mode__group--default"
+            data-search-default-group
+            aria-labelledby="search-default-title"
+          >
+            <h4 class="search-mode__group-title" id="search-default-title">
+              Default tasks
+            </h4>
+            <ul
+              class="search-mode__list"
+              data-search-default-list
+              aria-label="Tasks found in the default list"
+            ></ul>
+            <p class="search-mode__empty" data-search-default-empty>
+              Start typing to search tasks.
+            </p>
+          </section>
+
+          <section
+            class="search-mode__group search-mode__group--sections"
+            data-search-section-group
+            aria-labelledby="search-sections-title"
+          >
+            <h4 class="search-mode__group-title" id="search-sections-title">
+              Section tasks
+            </h4>
+            <ul
+              class="search-mode__list"
+              data-search-section-list
+              aria-label="Tasks found in sections"
+            ></ul>
+            <p class="search-mode__empty" data-search-section-empty>
+              Start typing to search tasks.
+            </p>
+          </section>
         </div>
       </section>
     </main>
