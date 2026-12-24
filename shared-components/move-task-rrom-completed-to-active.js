@@ -110,17 +110,7 @@ export const uncompleteSingleTask = (taskid) => {
       );
 
     if (appStateUi.searchMode === SEARCH_MODE) {
-      const searchSectionList = elements.searchSectionList.querySelector(
-        `[${ATTR.SECTION_LIST}][data-id="${sectionId}"]`,
-      );
-
-      if (searchSectionList) {
-        restoreTaskBranchAfterUncompletion(
-          activeTaskObject,
-          searchSectionList,
-          sectionId,
-        );
-      }
+      searchTasks();
     }
   } else {
     activeTaskObject = lists.default.moveTaskFromCompletedToActive(taskid);

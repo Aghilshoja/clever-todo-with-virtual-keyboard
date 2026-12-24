@@ -1,4 +1,4 @@
-import { ATTR } from "../../constants/todo-constants.js";
+import { ACTIONS, ATTR } from "../../constants/todo-constants.js";
 import { elements } from "../../todos-controller/todos-controller.js";
 import { highlightSearchMatches } from "../render-tasks.js";
 import { appStateUi } from "../todo-states/states.js";
@@ -74,7 +74,39 @@ const createSection = (operationType) => {
 
   const template = document.createElement("div");
   template.innerHTML = section;
-  return template.firstElementChild;
+
+  const newSection = template.firstElementChild;
+
+  if (operationType !== "search") return newSection;
+
+  const existingSection = elements.searchSectionList.querySelector(
+    `[${ATTR.SECTION_ITEM}][data-id="${sectionId}"]`,
+  );
+
+  if (existingSection) {
+    const existingSectionList = existingSection.querySelector(
+      `[${ATTR.SECTION_LIST}]`,
+    );
+
+    const existingToggler = existingSection.querySelector(
+      `[${ACTIONS.SECTION_LIST_TOGGLER}]`,
+    );
+
+    const newSectionList = newSection.querySelector(`[${ATTR.SECTION_LIST}]`);
+
+    const newToggler = newSection.querySelector(
+      `[${ACTIONS.SECTION_LIST_TOGGLER}]`,
+    );
+
+    newSectionList.hidden = existingSectionList.hidden;
+
+    newToggler.querySelector("i").className =
+      existingToggler.querySelector("i").className;
+
+    return newSection;
+  }
+
+  return newSection;
 };
 
 export { createSection };
