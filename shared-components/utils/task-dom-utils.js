@@ -2,6 +2,7 @@ import {
   ACTIONS,
   ATTR,
   ATTR_STATES,
+  HIDDEN,
   SEARCH_MODE,
   VISIBLE,
 } from "../../constants/todo-constants.js";
@@ -21,6 +22,60 @@ const applyCompletedTaskVisibility = (taskElement) => {
   if (shouldCompletedTasksBeVisible)
     taskElement.dataset.completedTaskVisiblity = false;
   else taskElement.dataset.completedTaskVisiblity = true;
+};
+
+// preserve expansion state in the search mode while operation on subtasks through the toolbar
+const preserveSubtaskExpansionState = (
+  taskElement,
+  taskObject,
+  targetContainer,
+) => {
+  const existingTaskElement = targetContainer.querySelector(
+    `[${ATTR.TASK_ITEM}][data-id="${taskObject.id}"]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
+  );
+
+  const expansionState = existingTaskElement?.getAttribute(
+    "data-sub-tasks-expanded",
+  );
+
+  if (expansionState !== null && expansionState !== undefined) {
+    taskElement.setAttribute("data-sub-tasks-expanded", expansionState);
+    const iconHtml =
+      expansionState === "collapsed"
+        ? '<i class="fas fa-chevron-right" aria-hidden="true"></i>'
+        : '<i class="fas fa-chevron-down" aria-hidden="true"></i>';
+
+    const togglerBtn = taskElement.querySelector(
+      `[${ACTIONS.SUBTASK_TOGGLER}]`,
+    );
+
+    togglerBtn.innerHTML = iconHtml;
+  }
+};
+
+const setSubtaskVisibilityBasedOnParent = (
+  taskElement,
+  subtask,
+  targetContainer,
+) => {
+  const { ancestors } = lists.default.getAncestorChain(
+    subtask,
+    subtask.source.sectionId,
+  );
+
+  const isAnyAncestorCollapsed = ancestors.some((ancestor) => {
+    const ancestorElement = targetContainer.querySelector(
+      `[${ATTR.TASK_ITEM}][data-id="${ancestor.id}"]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
+    );
+
+    return (
+      ancestorElement?.getAttribute("data-sub-tasks-expanded") === "collapsed"
+    );
+  });
+
+  taskElement.dataset[ATTR_STATES.SUBTASKS] = isAnyAncestorCollapsed
+    ? HIDDEN.SUBTASKS
+    : VISIBLE.SUBTASKS;
 };
 
 export const createTaskItem = (task, operationType) => {
@@ -86,13 +141,20 @@ const applySubtaskIndentation = (taskElement, taskObject) => {
   }
 };
 
-const createCompletedSubtaskElement = (subtask, operationType) => {
+const createCompletedSubtaskElement = (
+  subtask,
+  operationType,
+  targetContainer,
+) => {
   const taskElement = createTaskItem(subtask, operationType);
 
   if (subtask.parentTaskId) {
     taskElement.dataset.parentTaskId = subtask.parentTaskId;
-    taskElement.dataset[ATTR_STATES.SUBTASKS] = VISIBLE.SUBTASKS;
+
+    setSubtaskVisibilityBasedOnParent(taskElement, subtask, targetContainer);
   }
+
+  preserveSubtaskExpansionState(taskElement, subtask, targetContainer);
 
   applySubtaskIndentation(taskElement, subtask);
 
@@ -184,7 +246,7 @@ const fixDecendantsOrder = (
   return orderedDescendants;
 };
 
-export const buildActiveTask = (task, operationType) => {
+export const buildActiveTask = (task, operationType, targetContainer) => {
   const template = document.createElement("ul");
   template.innerHTML = renderTask(task, operationType);
   const taskItem = template.firstElementChild;
@@ -192,7 +254,10 @@ export const buildActiveTask = (task, operationType) => {
   if ("parentTaskId" in task) {
     taskItem.dataset.parentTaskId = task.parentTaskId;
     taskItem.dataset[ATTR_STATES.SUBTASKS] = VISIBLE.SUBTASKS;
+    setSubtaskVisibilityBasedOnParent(taskItem, task, targetContainer);
   }
+
+  preserveSubtaskExpansionState(taskItem, task, targetContainer);
 
   applySubtaskIndentation(taskItem, task);
 
@@ -229,8 +294,8 @@ export const updateDOM = (
   allTasks.forEach((subtask) => {
     const element =
       subtask.isCompleted === true
-        ? createCompletedSubtaskElement(subtask, operationType)
-        : buildActiveTask(subtask, operationType);
+        ? createCompletedSubtaskElement(subtask, operationType, targetContainer)
+        : buildActiveTask(subtask, operationType, targetContainer);
 
     renderedTasks.set(subtask.id, element);
     fragment.appendChild(element);

@@ -113,11 +113,29 @@ const searchTasks = () => {
 
   const activeDefaultFragments = foundDefaultTasks
     .filter((task) => task.isCompleted === false)
-    .map((task) => updateDOM(task, "search"));
+    .map((task) =>
+      updateDOM(
+        task,
+        "search",
+        undefined,
+        undefined,
+        elements.searchDefaultList,
+        true,
+      ),
+    );
 
   const completedDefaultFragments = foundDefaultTasks
     .filter((task) => task.isCompleted === true)
-    .map((task) => updateDOM(task, "search"));
+    .map((task) =>
+      updateDOM(
+        task,
+        "search",
+        undefined,
+        undefined,
+        elements.searchDefaultList,
+        true,
+      ),
+    );
 
   const sectionFragments = foundSection.map((section) => {
     appStateUi.sectionObject = {
@@ -132,12 +150,26 @@ const searchTasks = () => {
     const sectionList = sectionFragment.querySelector(`[${ATTR.SECTION_LIST}]`);
 
     section.tasks.forEach((task) => {
-      const fragment = updateDOM(task, "search");
+      const fragment = updateDOM(
+        task,
+        "search",
+        undefined,
+        undefined,
+        elements.searchSectionList,
+        true,
+      );
       if (task.isCompleted === false) sectionList.appendChild(fragment);
     });
 
     section.tasks.forEach((task) => {
-      const fragment = updateDOM(task, "search");
+      const fragment = updateDOM(
+        task,
+        "search",
+        undefined,
+        undefined,
+        elements.searchSectionList,
+        true,
+      );
       if (task.isCompleted) sectionList.appendChild(fragment);
     });
 
