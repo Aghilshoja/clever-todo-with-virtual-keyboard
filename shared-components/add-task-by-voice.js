@@ -248,15 +248,15 @@ const startVoiceTaskInput = () => {
     window.SpeechRecognition || window.webkitSpeechRecognition;
 
   if (!SpeechRecognition) {
-    // show a toast here as well
     return;
   }
 
   if (!recognition) {
     recognition = new SpeechRecognition();
+
     recognition.lang = "en-US";
     recognition.continuous = true;
-    recognition.interimResults = true;
+    recognition.interimResults = false;
   }
 
   startListening(recognition);
