@@ -21,61 +21,176 @@ const createSection = (operationType) => {
         )
       : sectionDescription;
 
-  const section = `
-    <section class="section-item" data-id="${sectionId}" ${ATTR.SECTION_ITEM}>
-      <div class="section-item__bar">
-        <header class="section-item__head">
-          <button
-            class="section-item__name button-reset fs word-wrap"
-            data-id="${sectionId}"
-            data-action="edit-section-name"
-            data-truncate-text="${sectionName}"
-          >${displayedSectionName}</button>
-          ${
-            displaySectionDescription
-              ? `<button
-                  class="section-item__description button-reset fs word-wrap"
-                  data-id="${sectionId}"
-                  data-action="edit-section-description"
-                  data-truncate-text="${sectionDescription}"
-                >${displaySectionDescription}</button>`
-              : ""
-          }
-        </header>
-        <div class="section-item__actions">
-          <div class="section-item__menu-wrapper">
-            <button
-              class="section-item__more button-reset fs"
-              data-id="${sectionId}"
-              data-action="more-section-options"
-              aria-label="more options"
-              title="more options"
-            ><i class="fas fa-ellipsis"></i></button>
-            <ul
-              class="section-item__menu"
-              data-id="${sectionId}"
-              role="menu"
-              data-section-menu-state="closed"
-              data-section-menu
-            >
-              <li><button class="section-item__menu-item button-reset fs" data-action="add-task-to-section" aria-label="add a task to section list" title="add a task to section list" data-id="${sectionId}">Add task</button></li>
-              <li><button class="section-item__menu-item button-reset fs" data-action="edit-section" aria-label="edit section" title="edit section" data-id="${sectionId}">Edit section</button></li>
-              <li><button class="section-item__menu-item button-reset fs" data-action="move-section" aria-label="move section to another list" title="move section to another list" data-id="${sectionId}">Move section</button></li>
-              <li><button class="section-item__menu-item button-reset fs" data-action="duplicate-section" aria-label="duplicate section" title="duplicate section" data-id="${sectionId}">Duplicate section</button></li>
-              <li><button class="section-item__menu-item button-reset fs" data-action="delete-section" aria-label="delete section" title="delete section" data-id="${sectionId}">Delete section</button></li>
-            </ul>
-          </div>
-          <button class="button-reset" data-id="${sectionId}" data-action="data-section-list-toggler"><i class="fas fa-chevron-right"></i></button>
-        </div>
-      </div>
-      <ul class="section-item__tasks" data-id="${sectionId}" data-section-list hidden></ul>
-    </section>
-  `;
+  // Section
+  const newSection = document.createElement("section");
 
-  const template = document.createElement("div");
-  template.innerHTML = section;
+  newSection.classList.add("section-item");
+  newSection.dataset.id = sectionId;
+  newSection.setAttribute(ATTR.SECTION_ITEM, "");
 
-  const newSection = template.firstElementChild;
+  // Section bar
+  const sectionBar = document.createElement("div");
+
+  sectionBar.classList.add("section-item__bar");
+
+  // Section header
+  const sectionHeader = document.createElement("header");
+
+  sectionHeader.classList.add("section-item__head");
+
+  // Section name button
+  const sectionNameBtn = document.createElement("button");
+
+  sectionNameBtn.classList.add(
+    "section-item__name",
+    "button-reset",
+    "fs",
+    "word-wrap",
+  );
+
+  sectionNameBtn.dataset.id = sectionId;
+  sectionNameBtn.setAttribute("data-action", "edit-section-name");
+  sectionNameBtn.dataset.truncateText = sectionName;
+  sectionNameBtn.append(displayedSectionName);
+
+  sectionHeader.appendChild(sectionNameBtn);
+
+  // Section description button
+  if (displaySectionDescription) {
+    const sectionDescriptionBtn = document.createElement("button");
+
+    sectionDescriptionBtn.classList.add(
+      "section-item__description",
+      "button-reset",
+      "fs",
+      "word-wrap",
+    );
+
+    sectionDescriptionBtn.dataset.id = sectionId;
+    sectionDescriptionBtn.setAttribute(
+      "data-action",
+      "edit-section-description",
+    );
+    sectionDescriptionBtn.dataset.truncateText = sectionDescription;
+
+    sectionDescriptionBtn.append(displaySectionDescription);
+
+    sectionHeader.appendChild(sectionDescriptionBtn);
+  }
+
+  // Section actions
+  const sectionActions = document.createElement("div");
+
+  sectionActions.classList.add("section-item__actions");
+
+  // Section menu wrapper
+  const sectionMenuWrapper = document.createElement("div");
+
+  sectionMenuWrapper.classList.add("section-item__menu-wrapper");
+
+  // More options button
+  const moreOptionsBtn = document.createElement("button");
+
+  moreOptionsBtn.classList.add("section-item__more", "button-reset", "fs");
+
+  moreOptionsBtn.dataset.id = sectionId;
+  moreOptionsBtn.setAttribute("data-action", "more-section-options");
+  moreOptionsBtn.setAttribute("aria-label", "more options");
+  moreOptionsBtn.setAttribute("title", "more options");
+
+  const moreOptionsIcon = document.createElement("i");
+
+  moreOptionsIcon.className = "fas fa-ellipsis";
+
+  moreOptionsBtn.appendChild(moreOptionsIcon);
+
+  // Section menu
+  const sectionMenu = document.createElement("ul");
+
+  sectionMenu.classList.add("section-item__menu");
+
+  sectionMenu.dataset.id = sectionId;
+  sectionMenu.setAttribute("role", "menu");
+  sectionMenu.setAttribute("data-section-menu-state", "closed");
+  sectionMenu.setAttribute("data-section-menu", "");
+
+  const menuItems = [
+    {
+      action: "add-task-to-section",
+      label: "Add task",
+      ariaLabel: "add a task to section list",
+    },
+    {
+      action: "edit-section",
+      label: "Edit section",
+      ariaLabel: "edit section",
+    },
+    {
+      action: "move-section",
+      label: "Move section",
+      ariaLabel: "move section to another list",
+    },
+    {
+      action: "duplicate-section",
+      label: "Duplicate section",
+      ariaLabel: "duplicate section",
+    },
+    {
+      action: "delete-section",
+      label: "Delete section",
+      ariaLabel: "delete section",
+    },
+  ];
+
+  menuItems.forEach((item) => {
+    const menuItem = document.createElement("li");
+
+    const menuItemBtn = document.createElement("button");
+
+    menuItemBtn.classList.add("section-item__menu-item", "button-reset", "fs");
+
+    menuItemBtn.setAttribute("data-action", item.action);
+    menuItemBtn.setAttribute("aria-label", item.ariaLabel);
+    menuItemBtn.setAttribute("title", item.ariaLabel);
+    menuItemBtn.dataset.id = sectionId;
+    menuItemBtn.textContent = item.label;
+
+    menuItem.appendChild(menuItemBtn);
+    sectionMenu.appendChild(menuItem);
+  });
+
+  sectionMenuWrapper.append(moreOptionsBtn, sectionMenu);
+
+  // Section list toggler
+  const sectionListToggler = document.createElement("button");
+
+  sectionListToggler.classList.add("button-reset");
+  sectionListToggler.dataset.id = sectionId;
+  sectionListToggler.setAttribute("data-action", "data-section-list-toggler");
+
+  const sectionListTogglerIcon = document.createElement("i");
+
+  sectionListTogglerIcon.className = "fas fa-chevron-right";
+
+  sectionListToggler.appendChild(sectionListTogglerIcon);
+
+  // Assemble section actions
+  sectionActions.append(sectionMenuWrapper, sectionListToggler);
+
+  // Assemble section bar
+  sectionBar.append(sectionHeader, sectionActions);
+
+  // Section tasks list
+  const sectionTasksList = document.createElement("ul");
+
+  sectionTasksList.classList.add("section-item__tasks");
+
+  sectionTasksList.dataset.id = sectionId;
+  sectionTasksList.setAttribute(ATTR.SECTION_LIST, "");
+  sectionTasksList.hidden = true;
+
+  // Assemble section
+  newSection.append(sectionBar, sectionTasksList);
 
   if (operationType !== "search") return newSection;
 

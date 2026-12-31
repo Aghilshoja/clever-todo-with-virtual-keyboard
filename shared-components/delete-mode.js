@@ -15,30 +15,46 @@ import {
 import { appStateUi } from "./todo-states/states.js";
 
 export const createTaskEmptyState = () => {
-  return `
-          <li data-empty-state>
-              <img
-              src="photo_2026-02-20_12-00-02.jpg"
-              alt="Your inbox is empty"
-              class="main-page__empty-state-image"
-              width="250"
-            />
-            <p class="main-page__empty-state-description">
-              <strong>Capture now,</strong><strong> Plan later</strong
-              ><br />Inbox is your go-to spot for quick task entry.
-            </p>
-            <p class="main-page__empty-state-description">
-              Clear your mind now, organize when you're ready
-            </p>
-            </li>
-    `;
+  const emptyState = document.createElement("li");
+  emptyState.setAttribute(ATTR.EMPTY_STATE_TASK, "");
+
+  const image = document.createElement("img");
+  image.src = "photo_2026-02-20_12-00-02.jpg";
+  image.alt = "Your inbox is empty";
+  image.className = "main-page__empty-state-image";
+  image.width = 250;
+
+  const firstDescription = document.createElement("p");
+  firstDescription.className = "main-page__empty-state-description";
+
+  const capture = document.createElement("strong");
+  capture.textContent = "Capture now,";
+
+  const plan = document.createElement("strong");
+  plan.textContent = " Plan later";
+
+  firstDescription.append(
+    capture,
+    plan,
+    document.createElement("br"),
+    "Inbox is your go-to spot for quick task entry.",
+  );
+
+  const secondDescription = document.createElement("p");
+  secondDescription.className = "main-page__empty-state-description";
+  secondDescription.textContent =
+    "Clear your mind now, organize when you're ready";
+
+  emptyState.append(image, firstDescription, secondDescription);
+
+  return emptyState;
 };
 
 export const handleEmptyTaskStateUi = () => {
   const listContainer = document.querySelector(`
   [${ATTR.DEFAULT_LIST}][data-id="${activeUlId.ul}"]`);
   if (lists.default.tasks.length === 0 && lists.default.sections.length === 0) {
-    listContainer.innerHTML = createTaskEmptyState();
+    listContainer.append(createTaskEmptyState());
   }
 };
 
@@ -176,7 +192,7 @@ const deletePopup = (taskItem) => {
   const taskEl = taskItem.querySelector(`[${ATTR.MAIN_TASK_TEXT}]`);
   if (!taskEl) return;
 
-  elements.warningMessage.innerHTML = `This will permanently delete "${taskEl.textContent}" and can't be undone`;
+  elements.warningMessage.textContent = `This will permanently delete "${taskEl.textContent}" and can't be undone`;
   elements.deleteHeading.textContent = "Delete task?";
 };
 

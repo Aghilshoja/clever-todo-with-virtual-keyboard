@@ -48,6 +48,14 @@ const getTaskItem = () => {
   };
 };
 
+const updateDueDateElement = (element, taskDueDate) => {
+  const icon = document.createElement("i");
+  icon.className = "fa fa-calendar";
+  icon.setAttribute("aria-hidden", "true");
+
+  element.replaceChildren(icon, `  ${taskDueDate}`);
+};
+
 const checkOverdueDate = (dueDateEls) => {
   const now = Date.now();
 
@@ -76,7 +84,7 @@ const updateToolbarOfSearchBar = (list, taskItem, taskDueDate) => {
     : null;
 
   if (visibleDueDate) {
-    visibleDueDate.innerHTML = `<i class="fa fa-calendar" aria-hidden="true"></i>  ${taskDueDate}`;
+    updateDueDateElement(visibleDueDate, taskDueDate);
     checkOverdueDate([visibleDueDate]);
   }
 };
@@ -106,11 +114,10 @@ const updateDueDate = (taskItem, taskObject) => {
   const taskDueDate = `${daysOfWeek[appStateUi.draftedDate.getDay()]}, ${months[appStateUi.draftedDate.getMonth()]} ${appStateUi.draftedDate.getDate()} ${appStateUi.draftedDate.getFullYear() === currentYear ? "" : appStateUi.draftedDate.getFullYear()} ${appStateUi.hasTime === false ? "" : format24HourTime(appStateUi.draftedDate.getHours(), appStateUi.draftedDate.getMinutes())}`;
 
   dueDateEls.forEach((dateEl) => {
-    dateEl.innerHTML = `<i class="fa fa-calendar" aria-hidden="true"></i>  ${taskDueDate}`;
+    updateDueDateElement(dateEl, taskDueDate);
   });
 
-  if (visibleDueDate)
-    visibleDueDate.innerHTML = `<i class="fa fa-calendar" aria-hidden="true"></i>  ${taskDueDate}`;
+  if (visibleDueDate) updateDueDateElement(visibleDueDate, taskDueDate);
 
   if (appStateUi.searchMode === SEARCH_MODE) {
     if (taskObject.source.type === "section") {

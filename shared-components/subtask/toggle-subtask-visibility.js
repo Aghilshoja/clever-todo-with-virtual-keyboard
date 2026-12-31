@@ -105,14 +105,14 @@ export const toggleSubtaskExpansion = (taskId) => {
   taskEl.dataset[EXPANSION_STATE] = nextState;
 
   // Keep the icon consistent wherever this task is represented.
-  const iconHtml =
-    nextState === COLLAPSED
-      ? '<i class="fas fa-chevron-right" aria-hidden="true"></i>'
-      : '<i class="fas fa-chevron-down" aria-hidden="true"></i>';
+  const iconHtml = document.createElement("i");
+  iconHtml.setAttribute("aria-hiiden", "true");
+  iconHtml.className =
+    nextState === COLLAPSED ? "fas fa-chevron-right" : "fas fa-chevron-down";
 
   document.querySelectorAll(`[${ACTIONS.SUBTASK_TOGGLER}]`).forEach((btn) => {
     if (btn.dataset.id === taskId) {
-      btn.innerHTML = iconHtml;
+      btn.replaceChildren(iconHtml);
     }
   });
 

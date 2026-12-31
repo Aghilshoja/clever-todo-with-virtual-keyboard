@@ -25,9 +25,13 @@ const toggleSectionListVisibility = (e) => {
   if (!list) return;
 
   list.hidden = !list.hidden;
-  togglerBtn.innerHTML = list.hidden
-    ? '<i class="fas fa-chevron-right"></i>'
-    : '<i class="fas fa-chevron-down"></i>';
+
+  const sectionIcon = document.createElement("i");
+  sectionIcon.className = list.hidden
+    ? "fas fa-chevron-right"
+    : "fas fa-chevron-down";
+
+  togglerBtn.replaceChildren(sectionIcon);
 };
 
 let menu = null;

@@ -7,7 +7,6 @@ import {
   DUE_DATE_STATES,
   EDIT_MODES,
   INACTIVE,
-  SEARCH_MODE,
   UNDO_STATES,
 } from "../../constants/todo-constants.js";
 import { virtualKeyboard } from "../../keyboard-controler/keyboard-controler.js";
@@ -92,7 +91,7 @@ const quickDateLabels = {
     const dueDate = appStateUi.draftedDate;
 
     if (appStateUi.hasTime) {
-      elements.addTimeBtn.innerHTML = `${format24HourTime(
+      elements.addTimeBtn.textContent = `${format24HourTime(
         dueDate.getHours(),
         dueDate.getMinutes(),
       )}`;
@@ -100,7 +99,7 @@ const quickDateLabels = {
       elements.removeTimeBtn.dataset[ATTR_STATES.REMOVE_TASK_TIME] =
         ACTIVE.REMOVE_TASK_TIME;
     } else {
-      elements.addTimeBtn.innerHTML = "Add time";
+      elements.addTimeBtn.textContent = "Add time";
 
       elements.removeTimeBtn.dataset[ATTR_STATES.REMOVE_TASK_TIME] =
         INACTIVE.REMOVE_TASK_TIME;
@@ -142,7 +141,7 @@ const quickDateLabels = {
   },
 
   removeTime() {
-    elements.addTimeBtn.innerHTML = "Add time";
+    elements.addTimeBtn.textContent = "Add time";
 
     elements.removeTimeBtn.dataset[ATTR_STATES.REMOVE_TASK_TIME] =
       INACTIVE.REMOVE_TASK_TIME;
@@ -306,12 +305,20 @@ const quickDateActions = {
     return nextWeekDueDate;
   },
 
+  createCalendarIcon() {
+    const icon = document.createElement("i");
+    icon.className = "fa fa-calendar";
+    icon.setAttribute("aria-hidden", "true");
+
+    return icon;
+  },
+
   renderNoDateLabel(dueDateEls) {
     dueDateEls.forEach((dateEl) => {
       dateEl.dataset[ATTR_STATES.TASK_DUE_STATE] = "";
       if (dateEl.hasAttribute(ATTR.VISIBLE_DUE_DATE)) dateEl.textContent = "";
       else
-        dateEl.innerHTML = `<i class="fa fa-calendar" aria-hidden="true"></i> Date`;
+        dateEl.replaceChildren(quickDateActions.createCalendarIcon(), " Date");
     });
   },
 
@@ -322,9 +329,15 @@ const quickDateActions = {
         taskDueDate.getMinutes(),
       );
 
+      const dateLabel = `${daysOfWeek[taskDueDate.getDay()]}  ${months[taskDueDate.getMonth()]} ${taskDueDate.getDate()} ${time}`;
+
       dueDateEls.forEach((dateEl) => {
         dateEl.dataset[ATTR_STATES.TASK_DUE_STATE] = DUE_DATE_STATES.UPCOMING;
-        dateEl.innerHTML = `<i class="fa fa-calendar" aria-hidden="true"></i> ${daysOfWeek[taskDueDate.getDay()]}  ${months[taskDueDate.getMonth()]} ${taskDueDate.getDate()} ${time}`;
+
+        dateEl.replaceChildren(
+          quickDateActions.createCalendarIcon(),
+          ` ${dateLabel}`,
+        );
       });
     }
   },

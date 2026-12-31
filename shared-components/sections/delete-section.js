@@ -77,7 +77,7 @@ const warnSectionDeletion = (e) => {
 
   elements.warningPopup.dataset[ATTR_STATES.POPUP_STATE] = ACTIVE.POPUP;
 
-  elements.warningMessage.innerHTML = `This will permanently delete "${sectionNameEl.textContent}" with its tasks and can't be undone`;
+  elements.warningMessage.textContent = `This will permanently delete "${sectionNameEl.textContent}" with its tasks and can't be undone`;
   elements.deleteHeading.textContent = "Delete section?";
 };
 

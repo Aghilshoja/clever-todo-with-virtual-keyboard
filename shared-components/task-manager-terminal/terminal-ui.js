@@ -23,17 +23,29 @@ const getLastCommandLineElement = () => {
   );
 };
 
+const buildACodeElement = () => document.createElement("code");
+
 const renderHelpOutput = () => {
   const help = document.createElement("div");
   help.className = "clever-help";
 
   // Header
+  const heading = document.createElement("h1");
+  heading.textContent = "clever — terminal commands";
+
+  const instructions = document.createElement("p");
+
+  const codeExample = buildACodeElement();
+  codeExample.textContent = ";";
+
+  instructions.append(
+    "Run any command below. Arguments are separated by",
+    codeExample,
+  );
+
   const header = document.createElement("div");
   header.className = "clever-help__header";
-  header.innerHTML = `
-    <h1>clever — terminal commands</h1>
-    <p>Run any command below. Arguments are separated by <code>;</code>.</p>
-  `;
+  header.append(heading, instructions);
   help.appendChild(header);
 
   // Sections: [title, [commands]]
@@ -188,12 +200,16 @@ const renderHelpOutput = () => {
 
       const usageEl = document.createElement("p");
       usageEl.className = "clever-help__usage";
-      usageEl.innerHTML = `<code>${command.usage}</code>`;
+
+      const codeExample = buildACodeElement();
+      codeExample.textContent = `${command.usage}`;
+      usageEl.appendChild(codeExample);
       cmdEl.appendChild(usageEl);
 
       const descEl = document.createElement("p");
       descEl.className = "clever-help__desc";
       descEl.textContent = command.description;
+
       cmdEl.appendChild(descEl);
 
       sectionEl.appendChild(cmdEl);
@@ -205,9 +221,25 @@ const renderHelpOutput = () => {
   // Footer
   const footer = document.createElement("div");
   footer.className = "clever-help__footer";
-  footer.innerHTML = `
-    <p>Arguments are separated by <code>;</code>. Example: <code>clever add -t Buy milk; for tomorrow; 2026-11-20</code></p>
-  `;
+
+  const commandInstruction = document.createElement("p");
+
+  const semicolonCodeExample = buildACodeElement();
+  semicolonCodeExample.textContent = ";";
+
+  const commandLineCodeExample = buildACodeElement();
+  commandLineCodeExample.textContent =
+    "clever add -t Buy milk; for tomorrow; 2026-11-20";
+
+  commandInstruction.append(
+    "Arguments are separated by",
+    semicolonCodeExample,
+    "Example:",
+    commandLineCodeExample,
+  );
+
+  footer.appendChild(commandInstruction);
+
   help.appendChild(footer);
   return help;
 };
@@ -228,12 +260,15 @@ const createNewCommandLineElements = (message = "") => {
   commandLine.dataset.commandLineId = lists.default.generateId();
   appStateUi.commandLineInfo.id = commandLine.dataset.commandLineId;
 
-  commandLine.innerHTML = `
-    <span class="terminal__prompt" data-terminal-prompt>CTM/lists/default</span>
-    <span class="terminal__path">~ $</span>
-  `;
+  const terminalPrompt = document.createElement("span");
+  terminalPrompt.textContent = "CTM/lists/default";
+  terminalPrompt.classList.add("terminal__prompt");
+  terminalPrompt.setAttribute(ATTR.TERMINAL_PROMPT, "");
 
-  commandLine.appendChild(elements.inputElement);
+  const terminalPath = document.createElement("span");
+  terminalPath.textContent = "~ $";
+
+  commandLine.append(terminalPrompt, terminalPath, elements.inputElement);
 
   fragment.appendChild(commandLine);
   return [...fragment.children];

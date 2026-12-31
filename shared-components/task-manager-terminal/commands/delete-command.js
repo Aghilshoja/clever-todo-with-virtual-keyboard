@@ -1,4 +1,5 @@
 import { ATTR } from "../../../constants/todo-constants.js";
+import { virtualKeyboard } from "../../../keyboard-controler/keyboard-controler.js";
 import { elements, lists } from "../../../todos-controller/todos-controller.js";
 import { performDeletion } from "../../delete-mode.js";
 import { appStateUi } from "../../todo-states/states.js";
@@ -10,7 +11,14 @@ import {
   moveToNextCommandLine,
 } from "../terminal-ui.js";
 
+const clearLocalStorageAfterDeletion = () => {
+  elements.inputElement.textContent = "";
+  virtualKeyboard.resetCaretState();
+  localStorage.removeItem(`text-editor-states`);
+};
+
 function handleDeleteCommand(command) {
+  clearLocalStorageAfterDeletion();
   const taskId = command.taskText;
   const { missingOption, taskNotFound, missingTaskId } =
     errorMessages.deleteError;
@@ -38,24 +46,27 @@ function handleDeleteCommand(command) {
       ? `with its ${descendants.length} ${descendants.length > 1 ? "subtasks" : "subtask"}`
       : "";
 
-  const escape = (s) =>
-    String(s).replace(
-      /[&<>"']/g,
-      (c) =>
-        ({
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#39;",
-        })[c],
-    );
-
   const confirmationMsg = document.createElement("div");
   confirmationMsg.className = "terminal__confirmation-message";
   confirmationMsg.setAttribute(ATTR.TERMINAL_CONFIMATION_MSG_DELETE, "");
-  confirmationMsg.innerHTML = `<span style="color: red; font-size: 2rem;">deletion can't be undone</span> <br>
-    are you sure you wanna delete <span style="font-weight: 900; color: gold;">"${escape(task.text)}" ${escape(subtaskMessage)}</span>? [yes/no]`;
+
+  const warning = document.createElement("span");
+  warning.style.color = "red";
+  warning.style.fontSize = "2rem";
+  warning.textContent = "deletion can't be undone";
+
+  const confirmationText = document.createElement("span");
+  confirmationText.style.fontWeight = "900";
+  confirmationText.style.color = "gold";
+  confirmationText.textContent = `"${task.text}" ${subtaskMessage}`;
+
+  confirmationMsg.append(
+    warning,
+    document.createElement("br"),
+    "are you sure you wanna delete ",
+    confirmationText,
+    "? [yes/no]",
+  );
 
   elements.terminalBody.appendChild(confirmationMsg);
   appendExecutedCommandToPreviousLine();

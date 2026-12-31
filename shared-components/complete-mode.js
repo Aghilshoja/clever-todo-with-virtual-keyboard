@@ -32,9 +32,7 @@ export const showEmptyStateWhenNoVisibleTasks = () => {
     areCompletedTasksHidden &&
     lists.default.sections.length === 0
   ) {
-    const template = document.createElement("ul");
-    template.innerHTML = createTaskEmptyState();
-    tasksContainer.prepend(template.firstElementChild);
+    tasksContainer.prepend(createTaskEmptyState());
   }
 };
 

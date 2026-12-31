@@ -53,9 +53,10 @@ const getHighestSubtaskAncestor = (task, allSubtasks) => {
 };
 
 const createUndoneTasks = (currentList, taskObject, previousStateInfo) => {
-  let sectionId = currentList.hasAttribute(ATTR.SECTION_ITEM)
+  let sectionId = currentList.hasAttribute(ATTR.SECTION_LIST)
     ? currentList.dataset.id
     : null;
+
   const rootParent = getRootParent(taskObject.id, sectionId);
 
   const ancestors = appStateUi.undoOperation.ancestors;
@@ -64,7 +65,7 @@ const createUndoneTasks = (currentList, taskObject, previousStateInfo) => {
   if (areAllTasksCompleted(ancestors) && isRootParent) {
     buildDOM(currentList, rootParent, previousStateInfo);
   } else if (areAllTasksCompleted(ancestors)) {
-    rootParent.isCompleted = true;
+    if (rootParent) rootParent.isCompleted = true;
     buildDOM(currentList, rootParent, previousStateInfo);
   } else if (!rootParent?.isCompleted) {
     const completedTasks = ancestors.filter(
@@ -112,11 +113,7 @@ const createUndoneTasks = (currentList, taskObject, previousStateInfo) => {
 };
 
 const buildToolBarSubtask = (task) => {
-  const template = document.createElement("ul");
-  template.innerHTML = renderTask(task);
-  const taskItem = template.firstElementChild;
-
-  return taskItem;
+  return renderTask(task);
 };
 
 export const undoUncompletedTask = () => {

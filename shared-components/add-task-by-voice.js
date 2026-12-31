@@ -70,21 +70,49 @@ const resetVoiceUI = () => {
 
 const createVoiceActionButtons = () => {
   const voiceActionButtons = document.querySelector(".voice-actions-container");
+
   if (voiceActionButtons) return;
 
-  const template = document.createElement("div");
-  template.innerHTML = `<div class="voice-actions-container">
-    <button class="voice-btn voice-btn--confirm" aria-label="confirm voice input" title="confirm voice input" data-action="confirm-voice-input"><i class="fas fa-check"></i></button>
-    <button class="voice-btn voice-btn--cancel"  aria-label="cancel voice input"  title="cancel voice input"  data-action="cancel-voice-input"><i class="fas fa-xmark"></i></button>
-  </div>`;
+  const actionsContainer = document.createElement("div");
+
+  actionsContainer.classList.add("voice-actions-container");
+
+  const confirmButton = document.createElement("button");
+
+  confirmButton.classList.add("voice-btn", "voice-btn--confirm");
+
+  confirmButton.setAttribute("aria-label", "confirm voice input");
+  confirmButton.setAttribute("title", "confirm voice input");
+  confirmButton.setAttribute("data-action", "confirm-voice-input");
+
+  const confirmIcon = document.createElement("i");
+
+  confirmIcon.className = "fas fa-check";
+
+  confirmButton.appendChild(confirmIcon);
+
+  const cancelButton = document.createElement("button");
+
+  cancelButton.classList.add("voice-btn", "voice-btn--cancel");
+
+  cancelButton.setAttribute("aria-label", "cancel voice input");
+  cancelButton.setAttribute("title", "cancel voice input");
+  cancelButton.setAttribute("data-action", "cancel-voice-input");
+
+  const cancelIcon = document.createElement("i");
+
+  cancelIcon.className = "fas fa-xmark";
+
+  cancelButton.appendChild(cancelIcon);
+
+  actionsContainer.append(confirmButton, cancelButton);
 
   const isTerminalActive =
     keyboardUiState.activePlaceholder === TERMINAL.TERMINAL_MODE;
 
-  const actionsContainer = template.firstElementChild;
-
   if (isTerminalActive) {
     const micStyles = getComputedStyle(target.targetEl);
+
     for (const prop of [
       "width",
       "height",
@@ -94,7 +122,6 @@ const createVoiceActionButtons = () => {
       "border-radius",
       "box-sizing",
       "justify-content",
-      "align-items",
       "align-items",
     ]) {
       actionsContainer.style[prop] = micStyles[prop];
@@ -157,10 +184,14 @@ const attachListeners = (rec) => {
       toast.setAttribute("role", "status");
       toast.setAttribute("aria-live", "polite");
 
-      toast.innerHTML = `
-    <i class="fas fa-circle-exclamation voice-toast__icon"></i>
-    <span class="voice-toast__message">${message}</span>
-  `;
+      const icon = document.createElement("i");
+      icon.className = "fas fa-circle-exclamation voice-toast__icon";
+
+      const messageElement = document.createElement("span");
+      messageElement.className = "voice-toast__message";
+      messageElement.textContent = message;
+
+      toast.append(icon, messageElement);
 
       document.body.appendChild(toast);
 

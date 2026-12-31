@@ -13,7 +13,7 @@ export const undoSeveralUncompletedTasks = () => {
 
   removeSelectedTasksHighlightedTasks();
 
-  currentList.innerHTML = "";
+  currentList.textContent = "";
 
   appStateUi.snapshots.domSnapshot.forEach((task) =>
     currentList.appendChild(task),

@@ -55,12 +55,24 @@ const renderDateSuggestion = (date, daysInMonth) => {
     renderThisWeekend(date);
     enableSaveDateBtn();
   } else if (date && "day" in date && date.day > daysInMonth) {
-    elements.taskDateSuggestion.innerHTML = `<i  class="fa-solid fa-circle-exclamation"></i>
- No result`;
+    const icon = document.createElement("i");
+    icon.className = "fa-solid fa-circle-exclamation";
+
+    elements.taskDateSuggestion.replaceChildren(icon, " No result");
     disableSaveDateBtn();
   } else if (date === null) {
-    elements.taskDateSuggestion.innerHTML = `Type a date like <strong>tomorrow 10</strong> or
-            <strong>on Monday</strong>`;
+    const exampleTomorrow = document.createElement("strong");
+    exampleTomorrow.textContent = "tomorrow 10";
+
+    const exampleMonday = document.createElement("strong");
+    exampleMonday.textContent = "on Monday";
+
+    elements.taskDateSuggestion.replaceChildren(
+      "Type a date like ",
+      exampleTomorrow,
+      " or ",
+      exampleMonday,
+    );
     disableSaveDateBtn();
   }
 };

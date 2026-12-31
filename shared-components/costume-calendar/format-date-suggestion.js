@@ -99,6 +99,19 @@ const getThisWeekEnd = (dateInfo) => {
   return applyTime(today, dateInfo);
 };
 
+const renderDateSuggestionElement = (dueDate, time, includeYear = false) => {
+  const icon = document.createElement("i");
+  icon.className = "far fa-calendar-alt";
+
+  const dateText = `${daysOfWeek[dueDate.getDay()]}, ${
+    months[dueDate.getMonth()]
+  } ${dueDate.getDate()} ${
+    includeYear ? `${dueDate.getFullYear()} ` : ""
+  }${time}`;
+
+  elements.taskDateSuggestion.replaceChildren(icon, ` ${dateText}`);
+};
+
 const renderThisWeekend = (dateInfo) => {
   const dueDate = getThisWeekEnd(dateInfo);
   if (!dueDate) return;
@@ -106,9 +119,7 @@ const renderThisWeekend = (dateInfo) => {
   appStateUi.draftedDate = dueDate;
   const time = getTimeText(dateInfo, dueDate);
 
-  elements.taskDateSuggestion.innerHTML = `
-        <i class='far fa-calendar-alt'></i> ${daysOfWeek[dueDate.getDay()]}, ${months[dueDate.getMonth()]} ${dueDate.getDate()} ${time}
-      `;
+  renderDateSuggestionElement(dueDate, time);
 };
 
 const renderNextWeek = (dateInfo) => {
@@ -118,9 +129,7 @@ const renderNextWeek = (dateInfo) => {
   appStateUi.draftedDate = dueDate;
   const time = getTimeText(dateInfo, dueDate);
 
-  elements.taskDateSuggestion.innerHTML = `
-        <i class='far fa-calendar-alt'></i> ${daysOfWeek[dueDate.getDay()]}, ${months[dueDate.getMonth()]} ${dueDate.getDate()} ${time}
-      `;
+  renderDateSuggestionElement(dueDate, time);
 };
 
 const renderDayAndMonthSuggestion = (dateInfo) => {
@@ -131,10 +140,7 @@ const renderDayAndMonthSuggestion = (dateInfo) => {
 
   const time = getTimeText(dateInfo, dueDate);
 
-  elements.taskDateSuggestion.innerHTML = `
-    <i class="far fa-calendar-alt"></i>
-    ${daysOfWeek[dueDate.getDay()]}, ${months[dueDate.getMonth()]} ${dueDate.getDate()} ${time} 
-  `;
+  renderDateSuggestionElement(dueDate, time);
 };
 
 const renderTomorrow = (dateInfo) => {
@@ -145,10 +151,7 @@ const renderTomorrow = (dateInfo) => {
 
   const time = getTimeText(dateInfo, dueDate);
 
-  elements.taskDateSuggestion.innerHTML = `
-    <i class="far fa-calendar-alt"></i>
-    ${daysOfWeek[dueDate.getDay()]}, ${months[dueDate.getMonth()]} ${dueDate.getDate()} ${time} 
-  `;
+  renderDateSuggestionElement(dueDate, time);
 };
 
 const renderToday = (dateInfo) => {
@@ -159,10 +162,7 @@ const renderToday = (dateInfo) => {
 
   const time = getTimeText(dateInfo, dueDate);
 
-  elements.taskDateSuggestion.innerHTML = `
-    <i class="far fa-calendar-alt"></i>
-    ${daysOfWeek[dueDate.getDay()]}, ${months[dueDate.getMonth()]} ${dueDate.getDate()} ${time} 
-  `;
+  renderDateSuggestionElement(dueDate, time);
 };
 
 const renderFullDateSuggestion = (dateInfo) => {
@@ -173,10 +173,7 @@ const renderFullDateSuggestion = (dateInfo) => {
 
   const time = getTimeText(dateInfo, dueDate);
 
-  elements.taskDateSuggestion.innerHTML = `
-    <i class="far fa-calendar-alt"></i>
-    ${daysOfWeek[dueDate.getDay()]}, ${months[dueDate.getMonth()]} ${dueDate.getDate()} ${dueDate.getFullYear()} ${time} 
-  `;
+  renderDateSuggestionElement(dueDate, time, true);
 };
 
 export {

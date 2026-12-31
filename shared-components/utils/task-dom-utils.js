@@ -40,16 +40,19 @@ const preserveSubtaskExpansionState = (
 
   if (expansionState !== null && expansionState !== undefined) {
     taskElement.setAttribute("data-sub-tasks-expanded", expansionState);
-    const iconHtml =
-      expansionState === "collapsed"
-        ? '<i class="fas fa-chevron-right" aria-hidden="true"></i>'
-        : '<i class="fas fa-chevron-down" aria-hidden="true"></i>';
 
     const togglerBtn = taskElement.querySelector(
       `[${ACTIONS.SUBTASK_TOGGLER}]`,
     );
 
-    togglerBtn.innerHTML = iconHtml;
+    const icon = document.createElement("i");
+    icon.className =
+      expansionState === "collapsed"
+        ? "fas fa-chevron-right"
+        : "fas fa-chevron-down";
+    icon.setAttribute("aria-hidden", "true");
+
+    togglerBtn.replaceChildren(icon);
   }
 };
 
@@ -79,9 +82,7 @@ const setSubtaskVisibilityBasedOnParent = (
 };
 
 export const createTaskItem = (task, operationType) => {
-  const template = document.createElement("div");
-  template.innerHTML = renderTask(task, operationType);
-  const taskItem = template.firstElementChild;
+  const taskItem = renderTask(task, operationType);
   taskItem.dataset.isCompleted = true;
 
   applyCompletedTaskVisibility(taskItem);
@@ -247,9 +248,7 @@ const fixDecendantsOrder = (
 };
 
 export const buildActiveTask = (task, operationType, targetContainer) => {
-  const template = document.createElement("ul");
-  template.innerHTML = renderTask(task, operationType);
-  const taskItem = template.firstElementChild;
+  const taskItem = renderTask(task, operationType);
 
   if ("parentTaskId" in task) {
     taskItem.dataset.parentTaskId = task.parentTaskId;

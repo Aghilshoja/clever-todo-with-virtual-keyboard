@@ -25,7 +25,7 @@ export const undoSeveralCompletedTasks = () => {
 
   tasksToRemoveFromCompletedLIstAfterUndo.forEach((task) => task.remove());
 
-  currentList.innerHTML = "";
+  currentList.textContent = "";
   appStateUi.snapshots.domSnapshot.forEach((task) =>
     currentList.appendChild(task),
   );

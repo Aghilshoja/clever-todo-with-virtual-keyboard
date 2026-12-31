@@ -10,9 +10,7 @@ import { renderTask } from "./render-tasks.js";
 import { appStateUi } from "./todo-states/states.js";
 
 const performDOMOperationOfAddingNewTask = (selectedTask, newTask) => {
-  const template = document.createElement("ul");
-  template.innerHTML = renderTask(newTask);
-  const taskItem = template.firstElementChild;
+  const taskItem = renderTask(newTask);
 
   if (selectedTask.hasAttribute("data-section-id")) {
     taskItem.dataset.sectionId = selectedTask.dataset.sectionId;

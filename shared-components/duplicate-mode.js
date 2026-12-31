@@ -61,10 +61,7 @@ const getLastDescendantElement = (targetContainer, taskId) => {
 };
 
 const createDuplicatedEl = (taskInfo) => {
-  const template = document.createElement("ul");
-  template.innerHTML = renderTask(taskInfo.duplicatedTask, "search");
-
-  return template.firstElementChild;
+  return renderTask(taskInfo.duplicatedTask, "search");
 };
 
 const getBothRepresentations = (taskItem) =>

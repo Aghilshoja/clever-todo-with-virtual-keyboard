@@ -9,27 +9,27 @@ import { elements, lists } from "../../todos-controller/todos-controller.js";
 import { appStateUi } from "../todo-states/states.js";
 
 const addTerminalLine = () => {
-  const terminalLine = `
-   <div class="terminal__line" data-command-line-id="${lists.default.generateId()}" ${ATTR.COMMAND_LINE}>
-            <span class="terminal__prompt" data-terminal-prompt
-              >CTM/lists/default
-              </span
-            >
-            <span class="terminal__path">~ $
-            </span>
-          </div>
-         `;
+  const commandLine = document.createElement("div");
+  commandLine.className = "terminal__line";
+  commandLine.dataset.commandLineId = lists.default.generateId();
+  commandLine.setAttribute(ATTR.COMMAND_LINE, "");
 
-  const template = document.createElement("div");
+  const prompt = document.createElement("span");
+  prompt.className = "terminal__prompt";
+  prompt.setAttribute("data-terminal-prompt", "");
+  prompt.textContent = "CTM/lists/default";
 
-  template.innerHTML = terminalLine;
-  const commandLine = template.querySelector(`[${ATTR.COMMAND_LINE}]`);
+  const path = document.createElement("span");
+  path.className = "terminal__path";
+  path.textContent = "~ $";
 
-  if (commandLine)
-    appStateUi.commandLineInfo.id = commandLine.dataset.commandLineId;
+  commandLine.append(prompt, path);
 
-  return template.firstElementChild;
+  appStateUi.commandLineInfo.id = commandLine.dataset.commandLineId;
+
+  return commandLine;
 };
+
 const moveInputElementToTerminalView = () => {
   appStateUi.terminalMode = TERMINAL_MODE;
   const terminalLineEl = addTerminalLine();

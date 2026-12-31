@@ -128,11 +128,7 @@ const restoreMainTaskToDOM = (taskObject, currentList, previousStateInfo) => {
 };
 
 const buildToolbarActiveTask = (task) => {
-  const template = document.createElement("ul");
-  template.innerHTML = renderTask(task);
-  const taskItem = template.firstElementChild;
-
-  return taskItem;
+  return renderTask(task);
 };
 
 const updateToolbarSubtasksOrder = (

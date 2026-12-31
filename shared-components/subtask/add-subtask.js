@@ -74,10 +74,7 @@ const showSubTaskToggler = (parentTaskEl) => {
 };
 
 const renderSubtask = (subTaskOb, parentTaskEl) => {
-  const template = document.createElement("ul");
-  template.innerHTML = renderTask(subTaskOb);
-
-  const taskItem = template.firstElementChild;
+  const taskItem = renderTask(subTaskOb);
 
   taskItem.dataset.parentTaskId = subTaskOb.parentTaskId;
   taskItem.dataset[ATTR_STATES.SUBTASKS] = VISIBLE.SUBTASKS;

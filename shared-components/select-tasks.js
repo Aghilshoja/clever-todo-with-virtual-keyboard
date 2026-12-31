@@ -113,7 +113,7 @@ export const updateLabelsOfOperationalButtonsForSelectedTasks = () => {
 
   for (const selector in operationConfig) {
     const el = document.querySelector(selector);
-    if (el) el.innerHTML = operationConfig[selector](counter);
+    if (el) el.textContent = operationConfig[selector](counter);
   }
 };
 

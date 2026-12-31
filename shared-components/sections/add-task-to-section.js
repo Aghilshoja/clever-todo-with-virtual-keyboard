@@ -40,11 +40,7 @@ const addTaskToSection = (value, description) => {
   );
   const taskItem = renderTask(task);
 
-  const template = document.createElement("ul");
-  template.innerHTML = taskItem;
-
-  const taskItemEl = template.firstElementChild;
-  taskItemEl.dataset.sectionId = appStateUi.sectionId;
+  taskItem.dataset.sectionId = appStateUi.sectionId;
 
   const list = document.querySelector(
     `[${ATTR.SECTION_LIST}][data-id="${appStateUi.sectionId}"]`,
@@ -61,14 +57,14 @@ const addTaskToSection = (value, description) => {
 
     if (sectionList) {
       sectionList.appendChild(taskItemEl.cloneNode(true));
-      list.appendChild(taskItemEl);
+      list.appendChild(taskItem);
       elements.unrelatedKeyboardOptions.forEach(
         (fade) =>
           (fade.dataset[ATTR_STATES.UNRELATED_ELS] = HIDDEN.UNRELATED_ELS),
       );
       elements.exitSearchModebtn.after(elements.inputElement);
     }
-  } else list.prepend(taskItemEl);
+  } else list.prepend(taskItem);
 
   addTaskListeners(list);
 

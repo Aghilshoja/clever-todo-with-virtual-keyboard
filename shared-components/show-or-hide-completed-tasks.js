@@ -64,9 +64,7 @@ const addEmptyStateIfNoActiveTasks = (tasksContainer) => {
   );
 
   if (activeTasks.length === 0) {
-    const template = document.createElement("div");
-    template.innerHTML = createTaskEmptyState();
-    tasksContainer.prepend(template.firstElementChild);
+    tasksContainer.prepend(createTaskEmptyState());
   }
 };
 

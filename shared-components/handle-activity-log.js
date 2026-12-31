@@ -9,6 +9,77 @@ import {
 } from "../constants/todo-constants.js";
 import { elements, lists } from "../todos-controller/todos-controller.js";
 
+const buildHTMLTemplate = (action, task) => {
+  const time =
+    task.editedAt ?? task.deletedAt ?? task.completedAt ?? task.createdAt;
+  const description = task.description || "no description";
+  const showStatus = action !== "added" && action !== "completed";
+  const originalText = task.originalTaskText || "";
+  const originalDescription = task.originalTaskDescription || "";
+
+  const taskItem = document.createElement("li");
+  taskItem.className = "task-history";
+  taskItem.dataset.action = action;
+
+  // Headline
+  const headline = document.createElement("p");
+  headline.className = "task-history__headline";
+
+  const actionElement = document.createElement("span");
+  actionElement.className = "task-history__action";
+  actionElement.textContent = `${action}:`;
+
+  const taskText = document.createElement("span");
+  taskText.className = "task-history__text";
+  taskText.textContent = `"${task.text}"`;
+
+  headline.append(actionElement, taskText);
+
+  // Original task text
+  if (originalText) {
+    const originalTask = document.createElement("p");
+    originalTask.className = "task-history__original";
+    originalTask.textContent = `original task: "${originalText}"`;
+
+    taskItem.append(originalTask);
+  }
+
+  // Description
+  const taskDescription = document.createElement("p");
+  taskDescription.className = "task-history__description";
+  taskDescription.textContent = `Description: ${description}`;
+
+  // Original description
+  if (originalDescription) {
+    const originalTaskDescription = document.createElement("p");
+    originalTaskDescription.className = "task-history__original";
+    originalTaskDescription.textContent = `original description "${originalDescription}"`;
+
+    taskItem.append(originalTaskDescription);
+  }
+
+  // Completion status
+  if (showStatus) {
+    const status = document.createElement("p");
+    status.className = "task-history__status";
+    status.textContent = `completion status: ${
+      task.isCompleted ? "completed" : "not completed"
+    }`;
+
+    taskItem.append(status);
+  }
+
+  // Time
+  const taskTime = document.createElement("p");
+  taskTime.className = "task-history__time";
+  taskTime.textContent = `${action} at: ${formatDateTime(time)}`;
+
+  taskItem.prepend(headline);
+  taskItem.append(taskDescription, taskTime);
+
+  return taskItem;
+};
+
 const closeOpenOverlays = () => {
   const menu = document.querySelector(
     `[${CHECK_STATES.TOOLBAR_MENU}='${OPEN.TASK_MENU}']`,
@@ -52,12 +123,17 @@ const TIME_FIELD = {
 const prepareRenderingTaskHistory = (info) => {
   const taskList = lists.default.taskHistory[info.listKey];
   if (taskList.length === 0 && elements.historyContainer) {
-    elements.historyContainer.innerHTML = `<li class="task-history-empty">${info.message}</li>`;
+    const emptyState = document.createElement("li");
+    emptyState.className = "task-history-empty";
+    emptyState.textContent = info.message;
+
+    elements.historyContainer.replaceChildren(emptyState);
     showHistorySection();
     return;
   }
 
   elements.historyContainer.textContent = "";
+
   for (const task of taskList) {
     const time = task[TIME_FIELD[info.action]];
     const taskItem = buildHTMLTemplate(info.action, task, time);
@@ -71,31 +147,6 @@ const formatDateTime = (timestamp) =>
     dateStyle: "medium",
     timeStyle: "short",
   });
-
-const buildHTMLTemplate = (action, task) => {
-  const time =
-    task.editedAt ?? task.deletedAt ?? task.completedAt ?? task.createdAt;
-  const description = task.description || "no description";
-  const showStatus = action !== "added" && action !== "completed";
-  const originalText = task.originalTaskText || "";
-  const originalDescription = task.originalTaskDescription || "";
-
-  const taskItem = `<li class="task-history" data-action="${action}">
-  <p class="task-history__headline">
-    <span class="task-history__action">${action}:</span>
-    <span class="task-history__text">"${task.text}"</span>
-  </p>
-  ${originalText ? `<p class="task-history__original">original task: "${originalText}"</p>` : ""}
-  <p class="task-history__description">Description: ${description}</p>
-  ${originalDescription ? `<p class="task-history__original">original description "${originalDescription}"</p>` : ""}
-  ${showStatus ? `<p class="task-history__status">completion status: ${task.isCompleted ? "completed" : "not completed"}</p>` : ""}
-  <p class="task-history__time">${action} at: ${formatDateTime(time)}</p>
-</li>`;
-
-  const template = document.createElement("div");
-  template.innerHTML = taskItem;
-  return template.firstElementChild;
-};
 
 const showHistorySection = () => {
   if (elements.historySection) {
