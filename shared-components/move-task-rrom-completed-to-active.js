@@ -51,8 +51,6 @@ export const uncompleteSingleTask = (taskid) => {
   if (!taskid) return;
   let activeTaskObject = null;
 
-  appStateUi.undoOperation.detachedElements = getOriginalTaskElements();
-
   const taskItem = document.querySelector(
     `[${ATTR.TASK_ITEM}][data-id="${taskid}"]`,
   );
@@ -65,10 +63,20 @@ export const uncompleteSingleTask = (taskid) => {
 
   if (!parentEl) return;
 
+  const list = parentEl.hasAttribute(ATTR.SECTION_ITEM)
+    ? parentEl.querySelector(`[${ATTR.SECTION_LIST}]`)
+    : parentEl;
+
+  if (!list) return;
+
+  appStateUi.undoOperation.detachedElements = [...list.children].map((el) =>
+    el.cloneNode(true),
+  );
+
   const currentParent = parentEl;
 
   const sectionId = currentParent.hasAttribute(ATTR.SECTION_ITEM)
-    ? currentParent?.dataset.id
+    ? currentParent.dataset.id
     : null;
 
   const ancestors = lists.default.getAllDescendants(
@@ -92,22 +100,18 @@ export const uncompleteSingleTask = (taskid) => {
 
   if (currentParent.hasAttribute(ATTR.SECTION_ITEM)) {
     const sectionId = currentParent.dataset.id;
+
     if (sectionId) {
       activeTaskObject = lists.default.moveTaskFromCompletedToActive(
         taskid,
         sectionId,
       );
     }
+    storeUndoInfo(taskid, list);
 
-    const sectionList = currentParent.querySelector(`[${ATTR.SECTION_LIST}]`);
-    storeUndoInfo(taskid, sectionList);
-
-    if (sectionList)
-      restoreTaskBranchAfterUncompletion(
-        activeTaskObject,
-        sectionList,
-        sectionId,
-      );
+    if (list) {
+      restoreTaskBranchAfterUncompletion(activeTaskObject, list, sectionId);
+    }
 
     if (appStateUi.searchMode === SEARCH_MODE) {
       searchTasks();
@@ -116,9 +120,7 @@ export const uncompleteSingleTask = (taskid) => {
     activeTaskObject = lists.default.moveTaskFromCompletedToActive(taskid);
     storeUndoInfo(taskid, currentParent);
 
-    if (currentParent) {
-      restoreTaskBranchAfterUncompletion(activeTaskObject, currentParent);
-    }
+    restoreTaskBranchAfterUncompletion(activeTaskObject, currentParent);
 
     if (appStateUi.searchMode === SEARCH_MODE) {
       searchTasks();
@@ -137,6 +139,7 @@ export const uncompleteSingleTask = (taskid) => {
   appStateUi.undoOperation.undoType = UNDO_STATES.UNDO_UNCOMPLETED;
   showUndopopup();
   updateCounterAfterCompletingOrUncompletingATask();
+
   /* disable or enable delete, complete, duplicate operation on tasks when in tasks selection */
   disableOrEnableButtons();
   handleEmptyTaskStateUi();
@@ -145,7 +148,8 @@ export const uncompleteSingleTask = (taskid) => {
 export const moveTaskFromCompletedToActive = (event) => {
   const clickedCheckbox = event.target.closest(`[${ACTIONS.UNCOMPLETE_TASK}]`);
   if (!clickedCheckbox) return;
-  let taskid = clickedCheckbox.dataset.id;
+
+  const taskid = clickedCheckbox.dataset.id;
 
   if (!taskid) return;
 

@@ -1,7 +1,6 @@
 import { ATTR, SEARCH_MODE } from "../constants/todo-constants.js";
 import { lists } from "../todos-controller/todos-controller.js";
 import { countTasks } from "./count-tasks.js";
-import { renderTask } from "./render-tasks.js";
 import { searchTasks } from "./search-tasks.js";
 import { appStateUi } from "./todo-states/states.js";
 import {
@@ -10,49 +9,23 @@ import {
   removeTaskItemForUndo,
 } from "./undo-completed-task.js";
 import {
-  getSubtaskInsertionAnchor,
-  updateDOM,
-} from "./utils/task-dom-utils.js";
-import {
   areAllTasksCompleted,
   getRootParent,
 } from "./utils/task-uncompletion-utils.js";
 
-const buildDOM = (currentList, task, previousStateInfo) => {
-  const fragment = updateDOM(
-    task,
-    "undo-uncompletion",
-    appStateUi.undoOperation.detachedElements,
-  );
-  const taskId = previousStateInfo.previousElId || previousStateInfo.nextElId;
+const buildDOM = (currentList, task) => {
+  currentList.replaceChildren(...appStateUi.undoOperation.detachedElements);
 
-  const taskEl = currentList.querySelector(
-    `[${ATTR.TASK_ITEM}][data-id="${taskId}"]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
-  );
+  const undoneTaskEl = currentList.querySelector(`
+    [${ATTR.TASK_ITEM}][data-id="${task.id}"]:not([${ATTR.SUBTASKS_CONTAINER}] *)`);
 
-  if (!taskEl) {
-    currentList.appendChild(fragment);
-    return;
+  if (undoneTaskEl) {
+    const checkbox = undoneTaskEl.querySelector(`[data-checkbox]`);
+    if (checkbox) checkbox.checked = true;
   }
-
-  if (previousStateInfo.previousElId) taskEl.after(fragment);
-  else taskEl.before(fragment);
 };
 
-const getHighestSubtaskAncestor = (task, allSubtasks) => {
-  let current = task;
-
-  while (true) {
-    const parent = allSubtasks.find((s) => s.id === current.parentTaskId);
-    if (!parent) break;
-
-    current = parent;
-  }
-
-  return current;
-};
-
-const createUndoneTasks = (currentList, taskObject, previousStateInfo) => {
+const createUndoneTasks = (currentList, taskObject) => {
   let sectionId = currentList.hasAttribute(ATTR.SECTION_LIST)
     ? currentList.dataset.id
     : null;
@@ -63,57 +36,17 @@ const createUndoneTasks = (currentList, taskObject, previousStateInfo) => {
   const isRootParent = rootParent?.id === taskObject?.id;
 
   if (areAllTasksCompleted(ancestors) && isRootParent) {
-    buildDOM(currentList, rootParent, previousStateInfo);
+    buildDOM(currentList, taskObject);
+    // The clicked task is a descendant, but the entire task branch was completed
+    // before uncompletion. Restore the root's completed state as well.
   } else if (areAllTasksCompleted(ancestors)) {
     if (rootParent) rootParent.isCompleted = true;
-    buildDOM(currentList, rootParent, previousStateInfo);
+    buildDOM(currentList, taskObject);
+    // The task branch was already partially completed, and its root was not
+    // completed. Restore the previous DOM state without completing the root.
   } else if (!rootParent?.isCompleted) {
-    const completedTasks = ancestors.filter(
-      (task) => task?.isCompleted === true,
-    );
-
-    const topmostAncestor = getHighestSubtaskAncestor(
-      taskObject,
-      completedTasks,
-    );
-
-    const { toolbarSubtaskContainer } = appStateUi.undoOperation.currentList;
-
-    const fragment = updateDOM(
-      topmostAncestor,
-      "undo-uncompletion",
-      appStateUi.undoOperation.detachedElements,
-    );
-
-    const parentEl = currentList.querySelector(
-      `[${ATTR.TASK_ITEM}][data-id="${topmostAncestor.parentTaskId}"]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
-    );
-
-    if (parentEl) parentEl.after(fragment);
-    else {
-      const lastSubtaskOfRootEl = getSubtaskInsertionAnchor(
-        taskObject,
-        currentList,
-      );
-      if (lastSubtaskOfRootEl) {
-        lastSubtaskOfRootEl.after(fragment);
-      }
-    }
-
-    if (toolbarSubtaskContainer) {
-      const toolbarCompletedSubtask = buildToolBarSubtask(topmostAncestor);
-
-      toolbarSubtaskContainer
-        .querySelector(`[${ATTR.TASK_ITEM}][data-id="${topmostAncestor.id}"]`)
-        ?.remove();
-
-      toolbarSubtaskContainer.appendChild(toolbarCompletedSubtask);
-    }
+    buildDOM(currentList, taskObject);
   }
-};
-
-const buildToolBarSubtask = (task) => {
-  return renderTask(task);
 };
 
 export const undoUncompletedTask = () => {
@@ -124,14 +57,12 @@ export const undoUncompletedTask = () => {
   const { currentlist } = appStateUi.undoOperation.currentList;
 
   if (currentlist) {
-    const previousStateInfo = appStateUi.undoOperation.taskIDs;
-
     lists.default.undoUncompletedTask(
       originalTaskObject,
       appStateUi.undoOperation.previousCompletionStates,
       appStateUi.undoOperation.ancestors,
     );
-    createUndoneTasks(currentlist, originalTaskObject, previousStateInfo);
+    createUndoneTasks(currentlist, originalTaskObject);
 
     if (appStateUi.searchMode === SEARCH_MODE) {
       searchTasks();

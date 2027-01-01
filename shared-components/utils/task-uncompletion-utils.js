@@ -166,7 +166,7 @@ const restoreAncestorBranchAfterRoot = (
   const fragment = prepareDOM(parentAncestor, tasksContainer);
 
   const rootParentEl = tasksContainer.querySelector(
-    `[${ATTR.TASK_ITEM}][data-id="${rootTask.id}"]`,
+    `[${ATTR.TASK_ITEM}][data-id="${rootTask.id}"]:not([${ATTR.SUBTASKS_CONTAINER}] *)`,
   );
 
   if (rootParentEl) rootParentEl.after(fragment);
@@ -227,7 +227,7 @@ export const restoreTaskBranchAfterUncompletion = (
     activeTaskObject.parentTaskId,
   );
 
-  if (rootTaskOb.isCompleted) {
+  if (rootTaskOb && rootTaskOb.isCompleted) {
     activateAncestorsAndPreserveCompletedDescendants(
       ancestors,
       activeTaskObject,
